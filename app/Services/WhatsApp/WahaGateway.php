@@ -3,12 +3,17 @@
 namespace App\Services\WhatsApp;
 
 use App\Models\Setting;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class WahaGateway implements TypingIndicator, WhatsAppGateway
 {
+    private const UNRESOLVED_LID = '__unresolved__';
+
     public function name(): string
     {
         return 'WAHA';
@@ -44,10 +49,18 @@ class WahaGateway implements TypingIndicator, WhatsAppGateway
             return null;
         }
 
-        $phone = preg_replace('/\D+/', '', explode('@', $from)[0]);
+        $phone = str_ends_with($from, '@lid')
+            ? $this->phoneFromLid($from)
+            : preg_replace('/\D+/', '', explode('@', $from)[0]);
 
-        if ($phone === '') {
-            return null;
+        if ($phone === null || $phone === '') {
+            $lid = preg_replace('/\D+/', '', explode('@', $from)[0]);
+
+            if (! str_ends_with($from, '@lid') || $lid === '') {
+                return null;
+            }
+
+            $phone = 'lid:'.$lid;
         }
 
         return new IncomingMessage(
@@ -135,5 +148,63 @@ class WahaGateway implements TypingIndicator, WhatsAppGateway
     private function chatId(string $to): string
     {
         return str_contains($to, '@') ? $to : preg_replace('/\D+/', '', $to).'@c.us';
+    }
+
+    private function phoneFromLid(string $chatId): ?string
+    {
+        $lid = preg_replace('/\D+/', '', explode('@', $chatId)[0]);
+
+        if ($lid === '') {
+            return null;
+        }
+
+        $cacheKey = 'waha:lid-phone:'.sha1($chatId);
+        $cached = Cache::get($cacheKey);
+
+        if ($cached === self::UNRESOLVED_LID) {
+            return null;
+        }
+
+        if (is_string($cached) && $cached !== '') {
+            return $cached;
+        }
+
+        $session = rawurlencode((string) Setting::get('waha_session', 'default'));
+
+        try {
+            $response = $this->http()->timeout(3)->get("/api/{$session}/lids/".rawurlencode($lid));
+        } catch (ConnectionException $e) {
+            Log::warning('WAHA could not resolve a private WhatsApp ID to a phone number: '.$e->getMessage());
+            Cache::put($cacheKey, self::UNRESOLVED_LID, now()->addMinutes(5));
+
+            return null;
+        }
+
+        if ($response->failed()) {
+            Log::warning('WAHA could not resolve a private WhatsApp ID to a phone number (HTTP '.$response->status().').');
+            Cache::put($cacheKey, self::UNRESOLVED_LID, now()->addMinutes(5));
+
+            return null;
+        }
+
+        $phoneJid = (string) $response->json('pn', '');
+
+        if (! str_ends_with($phoneJid, '@c.us')) {
+            Cache::put($cacheKey, self::UNRESOLVED_LID, now()->addMinutes(5));
+
+            return null;
+        }
+
+        $phone = preg_replace('/\D+/', '', explode('@', $phoneJid)[0]);
+
+        if ($phone === '') {
+            Cache::put($cacheKey, self::UNRESOLVED_LID, now()->addMinutes(5));
+
+            return null;
+        }
+
+        Cache::put($cacheKey, $phone, now()->addHours(12));
+
+        return $phone;
     }
 }

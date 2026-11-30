@@ -410,7 +410,8 @@ class KnowledgeBases extends Component
                     ->orWhere('answer', 'like', $like));
             })
             ->latest('updated_at')
-            ->paginate(10);
+            ->paginate(10)
+            ->onEachSide(2);
 
         return view('livewire.knowledge-bases', ['items' => $items]);
     }

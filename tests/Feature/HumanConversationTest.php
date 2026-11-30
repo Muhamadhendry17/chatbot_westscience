@@ -82,6 +82,26 @@ class HumanConversationTest extends TestCase
             'category' => 'publisher',
         ]);
 
+        $this->entry([
+            'title' => 'Pengertian Jurnal',
+            'question' => 'Jurnal itu apa?',
+            'keywords' => 'jurnal itu apa, pengertian jurnal ilmiah, arti jurnal',
+            'answer' => 'Jurnal ilmiah itu terbitan berkala yang memuat artikel hasil penelitian atau kajian ilmiah. Naskah biasanya dinilai editor dan reviewer sesuai kebijakan jurnal. Tiap jurnal punya bidang, jadwal, panduan, dan biaya yang berbeda. Kalau Kakak ceritakan topik tulisan, saya bisa bantu cari jurnal yang sesuai.',
+            'journal_code' => 'ALL',
+            'journal_name' => 'Eastasouth Institute',
+            'category' => 'pengertian_jurnal',
+        ]);
+
+        $this->entry([
+            'title' => 'Biaya Publikasi Eastasouth',
+            'question' => 'Apakah semua jurnal Eastasouth Institute gratis publikasi?',
+            'keywords' => 'Eastasouth Institute, apc, gratis publikasi',
+            'answer' => 'Tidak. Tiap jurnal punya APC sendiri, mengikuti halaman Publication Fees atau Editorial Policies masing-masing.',
+            'journal_code' => 'ALL',
+            'journal_name' => 'Eastasouth Institute',
+            'category' => 'apc',
+        ]);
+
         $journals = [
             ['SMB', 'Sanskara Manajemen dan Bisnis', 'Sanskara Journals', 'Maret, Juli, November', 'Rp 750.000', 'SINTA 4', 'manajemen dan bisnis: strategi, pemasaran, sumber daya manusia, dan kewirausahaan'],
             ['ESMB', 'The Eastasouth Management and Business', 'Eastasouth Scientific Journals', 'Januari, Mei, September', 'Rp 1.250.000', 'SINTA 3', 'manajemen dan bisnis: kewirausahaan, keuangan, dan pemasaran digital'],
@@ -239,6 +259,39 @@ class HumanConversationTest extends TestCase
 
         $this->assertStringContainsString('penerbit jurnal ilmiah', $reply);
         $this->assertStringNotContainsString('Total ada', $reply);
+    }
+
+    public function test_general_journal_question_gets_a_plain_language_definition(): void
+    {
+        $this->send('jurnal itu apa');
+
+        $reply = $this->lastReply();
+
+        $this->assertStringContainsString('terbitan berkala', $reply);
+        $this->assertStringContainsString('artikel hasil penelitian', $reply);
+        $this->assertStringNotContainsString('Mau tanya soal jurnal yang mana', $reply);
+    }
+
+    public function test_menu_option_three_lists_apc_instead_of_answering_if_publication_is_free(): void
+    {
+        $this->send('3');
+
+        $reply = $this->replies()->implode("\n");
+
+        $this->assertStringContainsString('Ini daftar APC tiap jurnal Eastasouth', $reply);
+        $this->assertStringContainsString('SMB — Sanskara Manajemen dan Bisnis: Rp 750.000', $reply);
+        $this->assertStringNotContainsString('Tidak. Tiap jurnal punya APC sendiri', $reply);
+    }
+
+    public function test_menu_option_three_uses_the_recent_journal_context(): void
+    {
+        $this->send('jurnal SMB apa');
+        $this->send('3');
+
+        $reply = $this->replies()->last();
+
+        $this->assertStringContainsString('SMB — Sanskara Manajemen dan Bisnis: Rp 750.000', $reply);
+        $this->assertStringNotContainsString('ESMB', $reply);
     }
 
     public function test_harga_jurnal_without_a_journal_lists_apc_for_all_journals(): void

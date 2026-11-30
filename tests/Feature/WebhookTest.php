@@ -13,14 +13,25 @@ class WebhookTest extends TestCase
 {
     use RefreshDatabase;
 
+    private ?string $lidPhoneNumber = null;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        Http::fake([
-            'down.test/*' => Http::response('boom', 500),
-            '*' => Http::response(['id' => 'out-1'], 200),
-        ]);
+        Http::fake(function ($request) {
+            if (str_contains($request->url(), 'down.test/')) {
+                return Http::response('boom', 500);
+            }
+
+            if (str_contains($request->url(), '/lids/')) {
+                $pn = $this->lidPhoneNumber ? $this->lidPhoneNumber.'@c.us' : null;
+
+                return Http::response(['pn' => $pn], 200);
+            }
+
+            return Http::response(['id' => 'out-1'], 200);
+        });
 
         Setting::set('gateway', 'waha');
         Setting::set('waha_url', 'http://waha.test');
@@ -63,6 +74,35 @@ class WebhookTest extends TestCase
             && str_contains((string) ($request['text'] ?? ''), 'http'));
         $this->assertDatabaseHas('messages', ['direction' => 'in', 'is_answered' => true]);
         $this->assertDatabaseHas('messages', ['direction' => 'out', 'sender' => 'bot', 'status' => 'sent']);
+    }
+
+    public function test_waha_lid_is_resolved_to_the_whatsapp_phone_number(): void
+    {
+        $lid = '243756573937805@lid';
+        $phone = '6281234567890';
+        $this->lidPhoneNumber = $phone;
+
+        $this->postJson($this->url(), $this->waha('lid-1', 'cara kirim naskah', $lid))->assertOk();
+
+        $this->assertDatabaseHas('conversations', [
+            'phone' => $phone,
+            'chat_id' => $lid,
+        ]);
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/api/sendText')
+            && $request['chatId'] === $lid);
+    }
+
+    public function test_unresolved_waha_lid_is_not_displayed_as_a_phone_number(): void
+    {
+        $lid = '243756573937805@lid';
+
+        $this->postJson($this->url(), $this->waha('lid-2', 'cara kirim naskah', $lid))->assertOk();
+
+        $conversation = Conversation::firstOrFail();
+
+        $this->assertSame('lid:243756573937805', $conversation->phone);
+        $this->assertSame('Kontak WhatsApp', $conversation->displayName());
+        $this->assertSame('Nomor tidak tersedia (disamarkan WhatsApp)', $conversation->displayPhone());
     }
 
     public function test_does_not_append_link_for_a_plain_question(): void

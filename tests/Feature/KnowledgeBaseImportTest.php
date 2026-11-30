@@ -61,6 +61,17 @@ class KnowledgeBaseImportTest extends TestCase
         $this->assertStringNotContainsString('Rp 500.000', $match->entry->answer);
     }
 
+    public function test_v5_csv_answers_the_general_journal_definition_question(): void
+    {
+        app(KnowledgeBaseImporter::class)->import(base_path('eastasouth_institute_chatbot_knowledge_base_v5.csv'));
+
+        $entry = KnowledgeBase::active()->firstWhere('category', 'pengertian_jurnal');
+
+        $this->assertNotNull($entry);
+        $this->assertSame('Jurnal itu apa?', $entry->question);
+        $this->assertStringContainsString('terbitan berkala', $entry->answer);
+    }
+
     public function test_imports_journal_metadata_and_builds_month_directory(): void
     {
         $entries = $this->entries();

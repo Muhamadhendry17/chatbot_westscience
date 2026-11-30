@@ -59,6 +59,25 @@ class Conversation extends Model
 
     public function displayName(): string
     {
-        return $this->name ?: $this->phone;
+        return $this->name ?: ($this->hasHiddenPhoneNumber() ? 'Kontak WhatsApp' : $this->phone);
+    }
+
+    public function displayPhone(): string
+    {
+        return $this->hasHiddenPhoneNumber()
+            ? 'Nomor tidak tersedia (disamarkan WhatsApp)'
+            : $this->phone;
+    }
+
+    private function hasHiddenPhoneNumber(): bool
+    {
+        if (! str_ends_with((string) $this->chat_id, '@lid')) {
+            return false;
+        }
+
+        $lid = preg_replace('/\D+/', '', explode('@', (string) $this->chat_id)[0]);
+
+        return str_starts_with($this->phone, 'lid:')
+            || ($lid !== '' && $this->phone === $lid);
     }
 }

@@ -174,6 +174,16 @@ class ChatbotService
             return;
         }
 
+        if ($this->isJournalDefinitionQuestion($body)) {
+            $definition = $entries->firstWhere('category', 'pengertian_jurnal');
+
+            if ($definition !== null) {
+                $this->answer($message, $definition, $body);
+
+                return;
+            }
+        }
+
         $lastOutbound = $history->first(fn (Message $item): bool => $item->direction === 'out');
         $linkRequested = LinkPolicy::isRequest($body)
             || ($lastOutbound !== null
@@ -584,6 +594,14 @@ class ChatbotService
         }
 
         $contextCode = $this->context->recentJournalCode($history, $journals);
+
+        if ($topic === 'apc') {
+            $codes = $contextCode === null ? [] : [$contextCode];
+            $this->respondInParts($message, $this->directory->apcListReplyParts($entries, $codes));
+
+            return;
+        }
+
         $entry = $this->optionEntry($entries, $this->options->categories($option), $contextCode);
 
         if ($entry !== null) {
@@ -624,6 +642,14 @@ class ChatbotService
         }
 
         return null;
+    }
+
+    private function isJournalDefinitionQuestion(string $message): bool
+    {
+        return (bool) preg_match(
+            '/^(?:(?:apa itu|apa pengertian|pengertian|arti)\s+jurnal(?: ilmiah)?|jurnal(?: ilmiah)? itu apa)(?: ya| dong| kak)?$/u',
+            TextNormalizer::normalize($message),
+        );
     }
 
     private function genericOptionReply(Collection $entries, ?string $topic): ?string

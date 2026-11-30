@@ -25,6 +25,11 @@ class Conversations extends Component
 
     public ?string $suggestion = null;
 
+    public function mount(): void
+    {
+        $this->search = trim((string) request('q', ''));
+    }
+
     public function select(int $id): void
     {
         $this->selectedId = $id;

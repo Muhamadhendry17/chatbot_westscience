@@ -34,7 +34,20 @@ class WebhookController extends Controller
             return response()->json(['ok' => true, 'duplicate' => true]);
         }
 
-        $conversation = Conversation::firstOrCreate(['phone' => $incoming->phone]);
+        $conversation = $incoming->chatId !== null
+            ? Conversation::where('chat_id', $incoming->chatId)->first()
+            : null;
+
+        $conversation ??= Conversation::where('phone', $incoming->phone)->first();
+        $conversation ??= Conversation::firstOrCreate(['phone' => $incoming->phone]);
+
+        if ($incoming->chatId !== null
+            && str_ends_with($incoming->chatId, '@lid')
+            && $this->isLidPlaceholder($conversation, $incoming->chatId)
+            && ! Conversation::where('phone', $incoming->phone)->whereKeyNot($conversation->id)->exists()) {
+            $conversation->phone = $incoming->phone;
+        }
+
         $conversation->fill(array_filter([
             'chat_id' => $incoming->chatId,
             'name' => $incoming->name,
@@ -56,5 +69,13 @@ class WebhookController extends Controller
         ProcessIncomingMessage::dispatchAfterResponse($message->id);
 
         return response()->json(['ok' => true]);
+    }
+
+    private function isLidPlaceholder(Conversation $conversation, string $chatId): bool
+    {
+        $lid = preg_replace('/\D+/', '', explode('@', $chatId)[0]);
+
+        return str_starts_with($conversation->phone, 'lid:')
+            || ($lid !== '' && $conversation->phone === $lid);
     }
 }

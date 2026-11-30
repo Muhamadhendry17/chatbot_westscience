@@ -49,6 +49,7 @@ final class KnowledgeBaseImporter
         'portal' => 'daftar portal, portal ojs, website portal',
         'publisher' => 'penerbit, publisher',
         'pemilihan_jurnal' => 'pilih jurnal, jurnal penelitian dan pengabdian',
+        'pengertian_jurnal' => 'apa itu jurnal, jurnal itu apa, pengertian jurnal ilmiah, arti jurnal',
         'waktu_terbit' => 'jaminan lolos, letter of acceptance, loa, terbit cepat, publikasi cepat, jaminan publikasi',
         'tanggal_publikasi' => 'backdate, tanggal mundur',
         'catatan_verifikasi' => 'perbedaan informasi, catatan verifikasi',
