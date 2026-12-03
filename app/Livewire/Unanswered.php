@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\KnowledgeBase;
 use App\Models\Message;
 use App\Services\Chatbot\AiResolver;
+use App\Services\Chatbot\InstitutionRouter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -21,7 +22,11 @@ class Unanswered extends Component
 
     public function resolve(int $id): void
     {
-        $body = Message::where('direction', 'in')->whereKey($id)->value('body');
+        $message = Message::with('conversation')
+            ->where('direction', 'in')
+            ->whereKey($id)
+            ->first();
+        $body = $message?->body;
 
         if ($body !== null) {
             Message::where('direction', 'in')->where('is_answered', false)->whereNull('resolved_at')
@@ -38,7 +43,11 @@ class Unanswered extends Component
 
     public function suggestAnswer(int $id, AiResolver $ai): void
     {
-        $body = Message::where('direction', 'in')->whereKey($id)->value('body');
+        $message = Message::with('conversation')
+            ->where('direction', 'in')
+            ->whereKey($id)
+            ->first();
+        $body = $message?->body;
         unset($this->suggestions[$id], $this->suggestionErrors[$id]);
 
         if ($body === null) {
@@ -51,7 +60,17 @@ class Unanswered extends Component
             return;
         }
 
-        $answer = $ai->suggestAnswer($body, KnowledgeBase::active()->get());
+        $scope = app(InstitutionRouter::class)->detect(
+            (string) $body,
+            $message->conversation->knowledge_scope,
+        );
+        $entries = KnowledgeBase::active()
+            ->where(function ($q) use ($scope) {
+                $q->where('knowledge_scope', $scope)->orWhereNull('knowledge_scope');
+            })
+            ->get();
+
+        $answer = $ai->suggestAnswer((string) $body, $entries);
         if (! $answer) {
             $this->suggestionErrors[$id] = 'Tidak ada jawaban yang cukup didukung oleh Knowledge Base.';
 

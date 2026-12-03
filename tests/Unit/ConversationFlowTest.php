@@ -3,10 +3,56 @@
 namespace Tests\Unit;
 
 use App\Services\Chatbot\ConversationFlow;
+use App\Services\Chatbot\InstitutionRouter;
 use PHPUnit\Framework\TestCase;
 
 class ConversationFlowTest extends TestCase
 {
+    public function test_institution_router_separates_westscience_from_eastasouth(): void
+    {
+        $router = new InstitutionRouter;
+
+        $this->assertSame(
+            InstitutionRouter::WESTSCIENCE,
+            $router->detect('Biaya publikasi WestScience'),
+        );
+        $this->assertSame(
+            InstitutionRouter::EAST_SANSKARA,
+            $router->detect('Biaya publikasi jurnal Sanskara'),
+        );
+        $this->assertSame(
+            InstitutionRouter::WESTSCIENCE,
+            $router->detect('Cara submit JMWS', InstitutionRouter::WESTSCIENCE),
+        );
+        $this->assertSame(
+            InstitutionRouter::WESTSCIENCE,
+            $router->detect('Cara submit jurnal WSAF'),
+        );
+    }
+
+    public function test_westscience_replies_use_westscience_voice(): void
+    {
+        $reply = ConversationFlow::greetingReply('Halo kak', InstitutionRouter::WESTSCIENCE) ?? '';
+        $this->assertStringContainsString('WestScience Press', $reply);
+
+        $this->assertStringContainsString(
+            'WestScience',
+            ConversationFlow::promptReply('mau tanya', InstitutionRouter::WESTSCIENCE) ?? '',
+        );
+        $this->assertStringContainsString(
+            'WestScience',
+            ConversationFlow::offTopicReply('cuaca', InstitutionRouter::WESTSCIENCE),
+        );
+        $this->assertStringContainsString(
+            'WestScience',
+            ConversationFlow::repeatFallbackReply('x', InstitutionRouter::WESTSCIENCE),
+        );
+        $this->assertStringContainsString(
+            'WestScience Press',
+            ConversationFlow::closingReply('wassalamualaikum', InstitutionRouter::WESTSCIENCE) ?? '',
+        );
+    }
+
     public function test_greeting_returns_human_intro_without_numbered_menu(): void
     {
         $reply = ConversationFlow::greetingReply('Assalamualaikum') ?? '';
@@ -108,8 +154,8 @@ class ConversationFlowTest extends TestCase
     public function test_journal_choice_is_split_into_two_short_messages(): void
     {
         $this->assertSame([
-            'Biar nggak salah pilih, ceritakan sedikit tentang artikel Kakak.',
-            'Bidang dan judulnya tentang apa? Saya bantu carikan jurnal yang sesuai.',
+            'Biar nggak salah pilih, ceritakan sedikit tentang artikelnya, kak.',
+            'Bidang dan judulnya tentang apa? Aku bantu carikan jurnal yang cocok.',
         ], ConversationFlow::journalChoiceReply());
     }
 

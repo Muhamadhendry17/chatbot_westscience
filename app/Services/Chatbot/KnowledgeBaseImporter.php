@@ -10,6 +10,72 @@ use RuntimeException;
 
 final class KnowledgeBaseImporter
 {
+    private const JOURNAL_CODE_BY_NAME = [
+        'jakws' => 'JAKWS',
+        'jekws' => 'JEKWS',
+        'jurnal multidisiplin west science' => 'JMWS',
+        'jmws' => 'JMWS',
+        'west science interdisciplinary studies' => 'WSIS',
+        'wsis' => 'WSIS',
+        'west science social and humanities studies' => 'WSSHS',
+        'wsshs' => 'WSSHS',
+        'west science journal economic and entrepreneurship' => 'WSJEE',
+        'wsjee' => 'WSJEE',
+        'wsee' => 'WSEE',
+        'west science accounting and finance' => 'WSAF',
+        'wsaf' => 'WSAF',
+        'west science information system and technology' => 'WSIST',
+        'wsist' => 'WSIST',
+        'west science agro' => 'WSA',
+        'wsa' => 'WSA',
+        'sustainable development insights' => 'SDI',
+        'sdi' => 'SDI',
+        'jurnal hukum dan ham wara sains' => 'JHHWS',
+        'jhhws' => 'JHHWS',
+        'west science business and management' => 'WSBM',
+        'wsbm' => 'WSBM',
+        'jurnal pengabdian west science' => 'JPWS',
+        'jpws' => 'JPWS',
+        'jurnal pendidikan west science' => 'JPDWS',
+        'jpdws' => 'JPDWS',
+        'jurnal psikologi dan konseling west science' => 'JPKWS',
+        'jpkws' => 'JPKWS',
+        'jurnal geosains west science' => 'JGWS',
+        'jgws' => 'JGWS',
+        'west science islamic studies' => 'WSISS',
+        'wsiss' => 'WSISS',
+        'west science law and human rights' => 'WSLHR',
+        'wslhr' => 'WSLHR',
+        'west science nature and technology' => 'WSNT',
+        'wsnt' => 'WSNT',
+        'jurnal bisnis dan manajemen west science' => 'JBMWS',
+        'jbmws' => 'JBMWS',
+    ];
+
+    private const JOURNAL_NAME_BY_CODE = [
+        'JAKWS' => 'JAKWS',
+        'JEKWS' => 'JEKWS',
+        'JMWS' => 'Jurnal Multidisiplin West Science',
+        'WSIS' => 'West Science Interdisciplinary Studies',
+        'WSSHS' => 'West Science Social and Humanities Studies',
+        'WSJEE' => 'West Science Journal Economic and Entrepreneurship',
+        'WSEE' => 'West Science Journal Economic and Entrepreneurship',
+        'WSAF' => 'West Science Accounting and Finance',
+        'WSIST' => 'West Science Information System and Technology',
+        'WSA' => 'West Science Agro',
+        'SDI' => 'Sustainable Development Insights',
+        'JHHWS' => 'Jurnal Hukum dan HAM Wara Sains',
+        'WSBM' => 'West Science Business and Management',
+        'JPWS' => 'Jurnal Pengabdian West Science',
+        'JPDWS' => 'Jurnal Pendidikan West Science',
+        'JPKWS' => 'Jurnal Psikologi dan Konseling West Science',
+        'JGWS' => 'Jurnal Geosains West Science',
+        'WSISS' => 'West Science Islamic Studies',
+        'WSLHR' => 'West Science Law and Human Rights',
+        'WSNT' => 'West Science Nature and Technology',
+        'JBMWS' => 'Jurnal Bisnis dan Manajemen West Science',
+    ];
+
     private const CATEGORY_HINTS = [
         'profil' => 'profil jurnal, tentang jurnal',
         'nama_jurnal' => 'nama lengkap jurnal, singkatan jurnal',
@@ -102,6 +168,7 @@ final class KnowledgeBaseImporter
                 $attributes = [
                     'question' => $row['question'],
                     'title' => Str::limit($row['question'], 147),
+                    'knowledge_scope' => $row['knowledge_scope'],
                     'journal_code' => $row['journal_code'],
                     'journal_name' => $row['journal_name'],
                     'portal' => $row['portal'],
@@ -126,6 +193,53 @@ final class KnowledgeBaseImporter
         return count($rows);
     }
 
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function resolveKnowledgeScope(
+        string $scope,
+        string $institution,
+        string $organization,
+        string $journal,
+        string $code,
+        string $portal,
+    ): string {
+        $value = mb_strtolower(trim($scope.' '.$institution.' '.$organization.' '.$journal.' '.$portal), 'UTF-8');
+
+        if (str_contains($value, 'west science')
+            || str_contains($value, 'westscience')
+            || in_array(mb_strtoupper(trim($code), 'UTF-8'), [
+                'JAKWS', 'JEKWS', 'JMWS', 'WSIS', 'WSSHS', 'WSJEE', 'WSBM',
+                'WSEE', 'WSAF', 'WSIST', 'WSA', 'SDI', 'JHHWS',
+                'JPWS', 'JPDWS', 'JPKWS', 'JGWS', 'WSISS', 'WSLHR', 'WSNT', 'JBMWS',
+            ], true)) {
+            return InstitutionRouter::WESTSCIENCE;
+        }
+
+        return InstitutionRouter::EAST_SANSKARA;
+    }
+
+    private function normalizeJournal(string $code, string $journal): array
+    {
+        $code = trim($code);
+        $journal = trim($journal);
+        $lookup = mb_strtolower($journal, 'UTF-8');
+
+        if (($code === '' || mb_strtoupper($code, 'UTF-8') === 'ALL')
+            && isset(self::JOURNAL_CODE_BY_NAME[$lookup])) {
+            $code = self::JOURNAL_CODE_BY_NAME[$lookup];
+        }
+
+        $upper = mb_strtoupper($code, 'UTF-8');
+
+        if (isset(self::JOURNAL_NAME_BY_CODE[$upper])
+            && ($journal === '' || mb_strtoupper($journal, 'UTF-8') === $upper)) {
+            $journal = self::JOURNAL_NAME_BY_CODE[$upper];
+        }
+
+        return [$code, $journal];
+    }
+
     private function readHeader($handle): array
     {
         $header = fgetcsv($handle);
@@ -148,8 +262,7 @@ final class KnowledgeBaseImporter
             return $index === false ? '' : trim((string) ($line[$index] ?? ''));
         };
 
-        $code = $cell('journal_code');
-        $journal = $cell('journal_name');
+        [$code, $journal] = $this->normalizeJournal($cell('journal_code'), $cell('journal_name'));
         $category = $cell('category');
         $categoryHint = self::CATEGORY_HINTS[$category] ?? '';
 
@@ -177,6 +290,14 @@ final class KnowledgeBaseImporter
             'journal_code' => $code,
             'journal_name' => $journal,
             'portal' => $cell('portal'),
+            'knowledge_scope' => $this->resolveKnowledgeScope(
+                $cell('knowledge_scope'),
+                $cell('institution'),
+                $cell('lembaga'),
+                $journal,
+                $code,
+                $cell('portal'),
+            ),
             'publisher' => $cell('publisher'),
             'category' => $category,
             'months' => $cell('bulan_terbit'),

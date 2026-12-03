@@ -4,7 +4,8 @@ namespace App\Services\Chatbot;
 
 final class ConversationFlow
 {
-    private const INTRO = 'Selamat datang di Eastasouth Institute. Saya bisa bantu soal jurnal, biaya publikasi, cara submit, atau memilih jurnal yang sesuai.';
+    private const WELCOME_EAST = 'Selamat datang di Eastasouth Institute. Terima kasih telah menghubungi kami. Silakan beri tahu apa yang bisa kami bantu.';
+    private const WELCOME_WEST = 'Terima kasih telah menghubungi Admin WestScience Press. Silakan beri tahu apa yang bisa kami bantu.';
 
     public static function isGreeting(string $message): bool
     {
@@ -17,58 +18,112 @@ final class ConversationFlow
         return self::matches($text, [
             '/^(?:as+alamu?\s*alaikum|as+alamualaikum(?:\s+warahmatullahi\s+wabarakatuh)?|as+alamualaikum\s+wr\s+wb|salam)(?:\s+(?:kak|min|semuanya))?$/',
             '/^(?:waalaikumsalam|waalaikumsalam warahmatullahi wabarakatuh|waalaikumsalam wr wb)(?:\s+(?:kak|min))?$/',
-            '/^(?:h+a+l+o+|h+a+i+|h+e+y+|h+e+l+o+|halo|hai|hi|hey|hello|helo|apa kabar|selamat datang|p+|min|admin)(?:\s+(?:kak|min|semuanya))?$/',
+            '/^(?:h+a+l+o+|h+a+i+|h+e+y+|h+e+l+o+|halo|hai|hi|hey|hello|helo|selamat datang|p+|min|admin)(?:\s+(?:kak|min|semuanya))?$/',
             '/^(?:selamat\s+)?(?:p+a+g+i+|s+i+a+n+g+|s+o+r+e+|m+a+l+a+m+)(?:\s+(?:semua|semuanya|kak|min|admin))?$/',
             '/^(?:good morning|good afternoon|good evening)$/',
         ]) || self::isGreetingWithFiller($text);
     }
 
-    public static function greetingReply(string $message): ?string
+    public static function greetingReply(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): ?string
     {
-        $text = self::normalize($message);
+        $parts = self::greetingReplyParts($message, $scope);
 
-        if (! self::isGreeting($message)) {
-            return null;
-        }
-
-        $salam = (bool) preg_match('/^(?:as+alamualaikum|waalaikumsalam)/', $text);
-
-        return ($salam ? "Waalaikumsalam, Kak.\n\n" : '').self::INTRO;
+        return $parts === [] ? null : implode("\n\n", $parts);
     }
 
-    public static function repeatGreetingReply(): string
+    /**
+     * @return array<int, string>
+     */
+    public static function greetingReplyParts(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): array
     {
-        return 'Iya, Kak. Ada yang ingin ditanyakan soal jurnal Eastasouth?';
+        if (! self::isGreeting($message)) {
+            return [];
+        }
+
+        $text = self::normalize($message);
+        $salam = (bool) preg_match('/^(?:as+alamualaikum|waalaikumsalam)/', $text);
+
+        $greeting = self::timeBasedGreeting();
+
+        if ($salam) {
+            $greeting = "Waalaikumsalam, kak.\n\n".$greeting;
+        }
+
+        return [
+            $greeting,
+            $scope === InstitutionRouter::WESTSCIENCE ? self::WELCOME_WEST : self::WELCOME_EAST,
+        ];
+    }
+
+    public static function timeBasedGreeting(): string
+    {
+        $hour = (int) now()->format('G');
+
+        return match (true) {
+            $hour < 11 => 'Pagii, Hi Researcher!',
+            $hour < 15 => 'Siang, Hi Researcher!',
+            $hour < 18 => 'Sore, Hi Researcher!',
+            default => 'Malam, Hi Researcher!',
+        };
+    }
+
+    public static function repeatGreetingReply(string $scope = InstitutionRouter::EAST_SANSKARA): string
+    {
+        $institution = $scope === InstitutionRouter::WESTSCIENCE
+            ? 'WestScience'
+            : 'Eastasouth';
+
+        return "Iyaa kak, aku masih di sini kok. Tulis aja pertanyaannya soal jurnal {$institution}, nanti aku bantu.";
     }
 
     public static function repeatMenuReply(): string
     {
-        return 'Pilihannya sudah saya kirim di atas ya, Kak. Langsung tulis saja pertanyaannya, nanti saya bantu arahkan.';
+        return 'Pilihannya sudah aku kirim di atas, kak. Tinggal tulis pertanyaannya.';
     }
 
-    public static function repeatFallbackReply(?string $seed = null): string
+    public static function repeatFallbackReply(?string $seed = null, string $scope = InstitutionRouter::EAST_SANSKARA): string
     {
+        if ($scope === InstitutionRouter::WESTSCIENCE) {
+            $replies = [
+                'Aku belum nangkep maksudnya, kak. Boleh sebut nama atau kode jurnal WestScience-nya?',
+                'Hmm, belum bisa aku pastiin nih, kak. Coba tulis nama jurnal atau topik naskah WestScience.',
+                'Maaf kak, jawabannya belum ketemu. Kalau soal jurnal WestScience, sebut aja nama atau kode jurnalnya ya.',
+            ];
+
+            return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
+        }
+
         $replies = [
-            'Saya belum menangkap maksudnya, Kak. Boleh sebutkan nama jurnal atau bidang artikelnya?',
-            'Hmm, saya belum bisa memastikan itu, Kak. Coba tulis lebih spesifik, misalnya jurnal yang dituju atau topik naskahnya.',
-            'Maaf, saya belum menemukan jawaban yang pas, Kak. Kalau soal jurnal, sebutkan nama jurnal atau bidangnya ya.',
+            'Aku belum nangkep maksudnya, kak. Boleh sebut nama jurnal atau bidang artikelnya?',
+            'Hmm, belum bisa aku pastiin nih, kak. Coba tulis jurnal yang dituju atau topik naskahnya.',
+            'Maaf kak, jawabannya belum ketemu. Kalau soal jurnal, sebut aja nama jurnal atau bidangnya ya.',
         ];
 
         return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
     }
 
-    public static function offTopicReply(?string $seed = null): string
+    public static function offTopicReply(?string $seed = null, string $scope = InstitutionRouter::EAST_SANSKARA): string
     {
+        if ($scope === InstitutionRouter::WESTSCIENCE) {
+            $replies = [
+                'Itu di luar topik jurnal, kak. Aku bisa bantu soal WestScience: memilih jurnal, jadwal terbit, biaya, atau cara submit.',
+                'Untuk hal itu aku belum bisa bantu, kak. Fokusku soal jurnal WestScience. Mau tanya jurnal yang cocok buat artikelnya?',
+                'Wah, itu bukan bidangku, kak. Tapi kalau soal jurnal WestScience, tanya aja.',
+            ];
+
+            return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
+        }
+
         $replies = [
-            'Itu di luar topik jurnal, Kak. Saya bisa bantu soal jurnal Eastasouth, seperti memilih jurnal, biaya publikasi, atau cara submit.',
-            'Untuk hal itu saya belum bisa bantu, Kak. Saya khusus menjawab seputar jurnal Eastasouth. Mau tanya soal jurnal yang cocok untuk artikelnya?',
-            'Saya belum bisa bantu soal itu, Kak. Kalau ada pertanyaan tentang jurnal Eastasouth, saya siap membantu.',
+            'Itu di luar topik jurnal, kak. Aku bisa bantu soal jurnal Eastasouth: milih jurnal, biaya publikasi, atau cara submit.',
+            'Untuk hal itu aku belum bisa bantu, kak. Fokusku jurnal Eastasouth. Mau tanya jurnal yang cocok buat artikelnya?',
+            'Wah, itu bukan bidangku, kak. Tapi kalau soal jurnal Eastasouth, tanya aja.',
         ];
 
         return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
     }
 
-    public static function mediaReply(string $message): ?string
+    public static function mediaReply(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): ?string
     {
         if (! preg_match('/^\[media:([a-z]+)\]$/u', trim($message), $match)) {
             return null;
@@ -87,17 +142,19 @@ final class ConversationFlow
             default => 'pesan itu',
         };
 
-        return "Maaf, Kak, saya belum bisa membaca {$label}. Bisa ketik pertanyaannya? Saya bantu soal jurnal Eastasouth.";
+        $institution = $scope === InstitutionRouter::WESTSCIENCE ? 'WestScience' : 'Eastasouth';
+
+        return "Maaf kak, aku belum bisa membaca {$label}, ketik pertanyaannya aja ya. Nanti aku bantu soal jurnal {$institution}.";
     }
 
     public static function certaintyReply(string $label): string
     {
-        return "Untuk memastikan data {$label}, Kak, sebaiknya cek lagi halaman jurnalnya karena informasi bisa berubah. Kalau perlu konfirmasi tertulis, saya arahkan ke email pengelola jurnalnya ya.";
+        return "Biar yakin, cek lagi data {$label} di halaman jurnalnya, kak. Info bisa berubah.";
     }
 
     public static function vagueFollowUpReply(): string
     {
-        return 'Maksudnya yang tadi ya, Kak? Boleh sebutkan lagi bagian mana yang mau dipastikan—misalnya biaya, jadwal, atau cara submit—biar saya jawab lebih tepat.';
+        return 'Maksudnya yang tadi, kak? Sebut lagi bagian yang mau dipastikan biar aku jawab lebih tepat.';
     }
 
     public static function isConfirmationReply(string $message): bool
@@ -136,34 +193,38 @@ final class ConversationFlow
         return $text;
     }
 
-    public static function closingReply(string $message): ?string
+    public static function closingReply(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): ?string
     {
         $text = self::normalize($message);
 
         if (self::matches($text, [
             '/^(?:wassalamualaikum|wassalamualaikum wr wb|wassalamu alaikum)(?: wr wb)?$/',
         ])) {
-            return 'Waalaikumsalam, Kak. Terima kasih sudah menghubungi Eastasouth Institute.';
+            $institution = $scope === InstitutionRouter::WESTSCIENCE
+                ? 'WestScience Press'
+                : 'Eastasouth Institute';
+
+            return "Waalaikumsalam, kak. Makasih udah mampir ke {$institution} ya!";
         }
 
         if (self::matches($text, [
             '/^(?:(?:oke|ok|baik|sip|siap|alhamdulillah) )?(?:terima kasih|terimakasih|makasih|thanks|thank you)(?: (?:banyak|ya|kak|min|semuanya))*$/',
             '/^terima kasih(?: banyak)? (?:kembali|sudah membantu|atas bantuan|atas jawabannya|sudah dibantu|infonya|informasinya)$/',
         ])) {
-            return 'Sama-sama, Kak. Senang bisa membantu.';
+            return 'Sama-sama, kak. Senang bisa bantu!';
         }
 
         if (self::matches($text, [
             '/^(?:sudah|sudah cukup|cukup|itu saja|segitu saja|gitu saja|selesai|sudah selesai)(?: (?:ya|kak|dulu))*$/',
             '/^(?:oke|ok|baik|siap|sip|noted)(?: (?:ya|kak))*$/',
         ])) {
-            return 'Siap, Kak. Kalau ada pertanyaan soal jurnal Eastasouth, silakan chat lagi.';
+            return 'Siap, Kak! Kalau butuh info jurnal lagi, chat aja kapan aja.';
         }
 
         return null;
     }
 
-    public static function promptReply(string $message): ?string
+    public static function promptReply(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): ?string
     {
         $text = self::normalize($message);
 
@@ -176,7 +237,9 @@ final class ConversationFlow
             return null;
         }
 
-        return 'Silakan tanya soal jurnal Eastasouth, Kak. Saya bantu.';
+        $institution = $scope === InstitutionRouter::WESTSCIENCE ? 'WestScience' : 'Eastasouth';
+
+        return "Silakan tanya soal jurnal {$institution}, kak. Aku bantu.";
     }
 
     public static function helpRequestReply(string $message): ?string
@@ -191,26 +254,19 @@ final class ConversationFlow
             return null;
         }
 
-        return 'Tidak pakai menu, Kak. Langsung chat saja seperti biasa.
-
-Misalnya:
-• "Berapa biaya publikasi jurnal ESLHR?"
-• "Cara submit artikel ke Sanskara Manajemen dan Bisnis"
-• "Apakah ESMB sudah terakreditasi SINTA?"
-
-Nanti saya jawab sesuai informasi resmi dari jurnalnya.';
+        return 'Tidak pakai menu kok, kak. Langsung chat aja: tanya biaya publikasi, cara submit, atau jadwal terbit.';
     }
 
     public static function clarifyReply(): string
     {
-        return 'Boleh sebutkan nama jurnalnya, Kak? Ketentuan tiap jurnal bisa berbeda. Kalau belum tahu jurnal yang cocok, sebutkan saja bidang atau judul artikelnya, nanti saya bantu arahkan.';
+        return 'Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.';
     }
 
     public static function journalChoiceReply(): array
     {
         return [
-            'Biar nggak salah pilih, ceritakan sedikit tentang artikel Kakak.',
-            'Bidang dan judulnya tentang apa? Saya bantu carikan jurnal yang sesuai.',
+            'Biar nggak salah pilih, ceritakan sedikit tentang artikelnya, kak.',
+            'Bidang dan judulnya tentang apa? Aku bantu carikan jurnal yang cocok.',
         ];
     }
 

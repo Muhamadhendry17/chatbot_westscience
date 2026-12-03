@@ -9,7 +9,6 @@ use App\Models\Setting;
 use App\Services\WhatsApp\GatewayManager;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -36,7 +35,7 @@ class Dashboard extends Component
         $outgoing = Message::where('direction', 'out')->count();
         $conversations = Conversation::count();
         $activeConversations = Conversation::where('last_message_at', '>=', now()->subDays(7))->count();
-        $kbTotal = KnowledgeBase::count();
+        $kbTotal = KnowledgeBase::active()->count();
         $answerRate = $totalIn > 0 ? (int) round($answered / $totalIn * 100) : 0;
 
         return view('livewire.dashboard', [
@@ -55,7 +54,7 @@ class Dashboard extends Component
             'kbTotal' => $kbTotal,
             'answerRate' => $answerRate,
 
-            'portals' => $this->portalBreakdown($kbTotal),
+            'portals' => $this->institutionBreakdown($kbTotal),
             'series' => $this->messageSeries(),
             'topContacts' => $this->topContacts(),
             'recentConversations' => $this->recentConversations(),
@@ -63,32 +62,75 @@ class Dashboard extends Component
     }
 
     /**
-     * Distribusi entri Knowledge Base per portal (maksimal 4, sisanya digabung).
+     * Distribusi Knowledge Base aktif berdasarkan lembaga.
      */
-    private function portalBreakdown(int $total): array
+    private function institutionBreakdown(int $total): array
     {
-        $rows = KnowledgeBase::query()
-            ->whereNotNull('portal')
-            ->where('portal', '!=', '')
-            ->select('portal', DB::raw('count(*) as total'))
-            ->groupBy('portal')
-            ->orderByDesc('total')
-            ->get();
+        $counts = [
+            'WestScience Press' => 0,
+            'Sanskara Journals' => 0,
+            'Eastasouth Institute' => 0,
+        ];
 
-        $colors = ['#cb3cff', '#0e43fb', '#00c2ff', '#14ca74', '#fdb52a'];
-        $max = (int) ($rows->max('total') ?: 1);
+        KnowledgeBase::active()
+            ->get(['knowledge_scope', 'portal'])
+            ->each(function (KnowledgeBase $entry) use (&$counts): void {
+                $scope = mb_strtolower(trim((string) $entry->knowledge_scope), 'UTF-8');
+                $portal = mb_strtolower(trim((string) $entry->portal), 'UTF-8');
+
+                if ($scope === 'westscience'
+                    || str_contains($portal, 'westscience')
+                    || str_contains($portal, 'west science')) {
+                    $counts['WestScience Press']++;
+                } elseif (str_contains($portal, 'sanskara')) {
+                    $counts['Sanskara Journals']++;
+                } else {
+                    $counts['Eastasouth Institute']++;
+                }
+            });
+
+        arsort($counts);
+
+        $colors = [
+            'WestScience Press' => '#cb3cff',
+            'Sanskara Journals' => '#0e43fb',
+            'Eastasouth Institute' => '#00c2ff',
+        ];
+        $max = max(1, max($counts));
+        $index = 0;
         $items = [];
+        $percentages = [];
+        $remainders = [];
+        $allocated = 0;
 
-        foreach ($rows->take(4)->values() as $index => $row) {
-            $value = (int) $row->total;
+        foreach ($counts as $label => $value) {
+            $exact = $total > 0 ? ($value / $total) * 100 : 0;
+            $percentage = (int) floor($exact);
+            $percentages[$label] = $percentage;
+            $remainders[$label] = $exact - $percentage;
+            $allocated += $percentage;
+        }
+
+        arsort($remainders);
+        foreach (array_keys($remainders) as $label) {
+            if ($allocated >= 100) {
+                break;
+            }
+
+            $percentages[$label]++;
+            $allocated++;
+        }
+
+        foreach ($counts as $label => $value) {
             $items[] = [
-                'label' => $row->portal,
+                'label' => $label,
                 'value' => $value,
-                'percent' => $total > 0 ? round($value / $total * 100) : 0,
-                'color' => $colors[$index] ?? '#7e89ac',
+                'percent' => $percentages[$label],
+                'color' => $colors[$label],
                 'ring' => 0.25 + 0.65 * ($value / $max),
                 'radius' => 88 - ($index * 16),
             ];
+            $index++;
         }
 
         return $items;

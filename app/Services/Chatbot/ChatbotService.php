@@ -22,6 +22,7 @@ class ChatbotService
         private readonly JournalDirectory $directory,
         private readonly ConversationContext $context,
         private readonly FallbackOptions $options,
+        private readonly InstitutionRouter $institutions,
     ) {}
 
     public function handle(int $messageId): void
@@ -43,14 +44,19 @@ class ChatbotService
 
         $conversation = $message->conversation;
         $raw = (string) $message->body;
+        $scope = $this->institutions->detect($raw, $conversation->knowledge_scope);
 
-        if ($mediaReply = ConversationFlow::mediaReply($raw)) {
+        if ($conversation->knowledge_scope !== $scope) {
+            $conversation->update(['knowledge_scope' => $scope]);
+        }
+
+        if ($mediaReply = ConversationFlow::mediaReply($raw, $scope)) {
             $this->respond($message, $mediaReply);
 
             return;
         }
 
-        if ($closing = ConversationFlow::closingReply($raw)) {
+        if ($closing = ConversationFlow::closingReply($raw, $scope)) {
             $this->respond($message, $closing);
 
             return;
@@ -58,18 +64,18 @@ class ChatbotService
 
         if (ConversationFlow::isGreeting($raw)) {
             if ($conversation->greeted_at !== null && $conversation->greeted_at->gte(now()->subMinutes(ConversationContext::TTL_MINUTES))) {
-                $this->respond($message, ConversationFlow::repeatGreetingReply());
+                $this->respond($message, ConversationFlow::repeatGreetingReply($scope));
 
                 return;
             }
 
             $conversation->update(['greeted_at' => now()]);
-            $this->respond($message, (string) ConversationFlow::greetingReply($raw));
+            $this->respondInParts($message, ConversationFlow::greetingReplyParts($raw, $scope));
 
             return;
         }
 
-        if ($prompt = ConversationFlow::promptReply($raw)) {
+        if ($prompt = ConversationFlow::promptReply($raw, $scope)) {
             $this->respond($message, $prompt);
 
             return;
@@ -89,7 +95,12 @@ class ChatbotService
         }
 
         $body = ConversationFlow::stripGreeting($raw);
-        $entries = KnowledgeBase::active()->get();
+        $entries = KnowledgeBase::active()
+            ->where(function ($query) use ($scope): void {
+                $query->where('knowledge_scope', $scope)
+                    ->orWhereNull('knowledge_scope');
+            })
+            ->get();
         $journals = $this->directory->journals($entries);
         $history = $message->conversation->messages()
             ->with('knowledgeBase')
@@ -149,7 +160,7 @@ class ChatbotService
 
         if ($this->directory->isOffTopic($body)) {
             $this->recordFallback($message, null);
-            $this->respond($message, ConversationFlow::offTopicReply((string) $message->id));
+            $this->respond($message, ConversationFlow::offTopicReply((string) $message->id, $scope));
             $message->update(['is_answered' => false, 'knowledge_base_id' => null]);
 
             return;
@@ -568,10 +579,14 @@ class ChatbotService
     {
         if ($conversation->fallback_sent_at !== null
             && $conversation->fallback_sent_at->gte(now()->subMinutes(ConversationContext::TTL_MINUTES))) {
-            return ConversationFlow::repeatFallbackReply($seed);
+            return ConversationFlow::repeatFallbackReply($seed, $conversation->knowledge_scope);
         }
 
         $conversation->update(['fallback_sent_at' => now()]);
+
+        if ($conversation->knowledge_scope === InstitutionRouter::WESTSCIENCE) {
+            return 'Belum ada jawaban yang pas untuk pertanyaan itu di knowledge base WestScience, kak. Boleh sebut nama atau kode jurnalnya, misalnya WSBM, JMWS, atau JAKWS?';
+        }
         $default = trim(Humanizer::soften((string) Setting::get('default_message')));
 
         return $default !== '' ? $default : ConversationFlow::clarifyReply();
@@ -615,7 +630,7 @@ class ChatbotService
             return;
         }
 
-        $generic = $this->genericOptionReply($entries, $topic);
+        $generic = $this->genericOptionReply($entries, $topic, $message->conversation->knowledge_scope);
 
         $this->respond($message, $generic ?? ConversationFlow::clarifyReply());
     }
@@ -652,7 +667,7 @@ class ChatbotService
         );
     }
 
-    private function genericOptionReply(Collection $entries, ?string $topic): ?string
+    private function genericOptionReply(Collection $entries, ?string $topic, ?string $scope = null): ?string
     {
         if ($topic === 'lama_review') {
             $sample = $entries->firstWhere('category', 'lama_review');
@@ -661,13 +676,18 @@ class ChatbotService
                 return null;
             }
 
-            $text = preg_replace('/di portal [A-Z0-9]+/u', 'di jurnal-jurnal Eastasouth', trim((string) $sample->answer)) ?? trim((string) $sample->answer);
+            $institution = $scope === InstitutionRouter::WESTSCIENCE ? 'WestScience' : 'Eastasouth';
+            $text = preg_replace('/di portal [A-Z0-9]+/u', "di jurnal-jurnal {$institution}", trim((string) $sample->answer)) ?? trim((string) $sample->answer);
 
-            return $text."\n\nKalau Kak mau angka untuk jurnal tertentu, sebut saja nama jurnalnya ya. Nanti saya cek yang lebih spesifik.";
+            return $text."\n\nKalau mau angka untuk jurnal tertentu, sebut nama jurnalnya, nanti aku cek yang lebih spesifik.";
         }
 
         if ($topic === 'template') {
-            return 'Template dan pedoman penulis tiap jurnal beda, Kak. Sebut saja nama jurnalnya—misalnya ESLHR, SMB, atau EJECS—nanti saya kirim link template dan Author Guidelines yang benar. Kalau belum tahu jurnalnya, ceritakan saja bidang artikelnya.';
+            $examples = $scope === InstitutionRouter::WESTSCIENCE
+                ? 'misalnya WSBM, JMWS, atau JAKWS'
+                : 'misalnya ESLHR, SMB, atau EJECS';
+
+            return "Template dan pedoman tiap jurnal beda, kak. Sebut nama jurnalnya ({$examples}), nanti aku kirim link template dan Author Guidelines yang benar. Kalau belum tahu jurnalnya, ceritakan aja bidang artikelnya.";
         }
 
         return null;

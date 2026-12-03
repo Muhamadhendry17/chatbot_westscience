@@ -6,6 +6,7 @@ use App\Models\Conversation;
 use App\Models\KnowledgeBase;
 use App\Models\Setting;
 use App\Services\Chatbot\AiResolver;
+use App\Services\Chatbot\InstitutionRouter;
 use App\Services\Chatbot\ChatbotService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -61,10 +62,17 @@ class Conversations extends Component
             return;
         }
 
-        $answer = $ai->suggestAnswer(
-            $latestIncoming->body,
-            KnowledgeBase::active()->get(),
+        $scope = app(InstitutionRouter::class)->detect(
+            (string) $latestIncoming->body,
+            $conversation->knowledge_scope,
         );
+        $entries = KnowledgeBase::active()
+            ->where(function ($q) use ($scope) {
+                $q->where('knowledge_scope', $scope)->orWhereNull('knowledge_scope');
+            })
+            ->get();
+
+        $answer = $ai->suggestAnswer((string) $latestIncoming->body, $entries);
 
         if (! $answer) {
             $this->addError('reply', 'AI tidak menemukan saran yang cukup didukung oleh Knowledge Base.');

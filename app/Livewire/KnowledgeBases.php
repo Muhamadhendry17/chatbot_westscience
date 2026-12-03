@@ -8,7 +8,9 @@ use App\Models\Setting;
 use App\Services\Chatbot\AiResolver;
 use App\Services\Chatbot\ChatbotService;
 use App\Services\Chatbot\ConversationFlow;
+use App\Services\Chatbot\InstitutionRouter;
 use App\Services\Chatbot\KnowledgeMatcher;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -18,6 +20,9 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Reader\Csv;
+use PhpOffice\PhpSpreadsheet\Reader\Xls as XlsReader;
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx as XlsxReader;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -112,6 +117,9 @@ class KnowledgeBases extends Component
 
         $data['link'] = $data['link'] ?: null;
         $data['keywords'] = $data['keywords'] ?: null;
+        $data['knowledge_scope'] = $this->editingId
+            ? (KnowledgeBase::find($this->editingId)?->knowledge_scope ?: InstitutionRouter::EAST_SANSKARA)
+            : InstitutionRouter::EAST_SANSKARA;
 
         KnowledgeBase::updateOrCreate(['id' => $this->editingId], $data);
 
@@ -158,7 +166,13 @@ class KnowledgeBases extends Component
             return;
         }
 
-        $entries = KnowledgeBase::active()->get();
+        $scope = app(InstitutionRouter::class)->detect($this->testText);
+        $entries = KnowledgeBase::active()
+            ->where(function ($q) use ($scope) {
+                $q->where('knowledge_scope', $scope)
+                    ->orWhereNull('knowledge_scope');
+            })
+            ->get();
 
         $flowReply = ConversationFlow::closingReply($this->testText)
             ?? ConversationFlow::greetingReply($this->testText)
@@ -242,7 +256,16 @@ class KnowledgeBases extends Component
         ], [], ['importFile' => 'file Excel']);
 
         try {
-            $spreadsheet = IOFactory::load($this->importFile->getRealPath());
+            $path = $this->importFile->getRealPath();
+
+            $reader = match (strtolower($this->importFile->getClientOriginalExtension())) {
+                'csv' => new Csv,
+                'xls' => new XlsReader,
+                'xlsx' => new XlsxReader,
+                default => IOFactory::createReaderForFile($path),
+            };
+
+            $spreadsheet = $reader->load($path);
         } catch (\Throwable $e) {
             $this->addError('importFile', 'File Excel tidak dapat dibaca.');
 
@@ -281,12 +304,21 @@ class KnowledgeBases extends Component
                 'nama_jurnal' => 'journal_name',
                 'kategori' => 'category',
                 'kode_jurnal' => 'journal_code',
+                'bulan_terbit' => 'months',
+                'penerbit' => 'publisher',
+                'status_verifikasi' => 'verification_status',
+                'tanggal_verifikasi' => 'verified_on',
+                'catatan' => 'notes',
+                'institution' => 'institution',
+                'lembaga' => 'institution',
+                'knowledge_scope' => 'knowledge_scope',
+                'kelompok_pengetahuan' => 'knowledge_scope',
+                'id' => 'source_id',
             ];
             $key = $aliases[$key] ?? $key;
             $headers[$column] = $key;
         }
 
-        $availableHeaders = array_values($headers);
         $requiredHeaders = ['question', 'answer'];
         $missingHeaders = array_values(array_diff($requiredHeaders, array_values($headers)));
         if ($missingHeaders !== []) {
@@ -298,53 +330,91 @@ class KnowledgeBases extends Component
         $imported = 0;
         $failed = [];
 
-        foreach ($rows as $rowNumber => $row) {
-            $data = [];
-            foreach ($headers as $column => $key) {
-                $data[$key] = trim((string) ($row[$column] ?? ''));
-            }
+        try {
+            DB::transaction(function () use ($rows, $headers, &$imported, &$failed): void {
+                foreach ($rows as $rowNumber => $row) {
+                    $data = [];
+                    foreach ($headers as $column => $key) {
+                        $data[$key] = trim((string) ($row[$column] ?? ''));
+                    }
 
-            if (trim((string) ($data['question'] ?? '')) === ''
-                && trim((string) ($data['answer'] ?? '')) === '') {
-                continue;
-            }
+                    if (trim((string) ($data['question'] ?? '')) === ''
+                        && trim((string) ($data['answer'] ?? '')) === '') {
+                        continue;
+                    }
 
-            if (trim((string) ($data['title'] ?? '')) === '') {
-                $category = trim((string) ($data['category'] ?? ''));
-                $journalName = trim((string) ($data['journal_name'] ?? ''));
-                $id = trim((string) ($data['id'] ?? ''));
-                $candidate = in_array(strtolower($category), ['all', 'publisher', 'portal', ''], true)
-                    ? $journalName
-                    : $category;
-                $data['title'] = mb_substr($candidate !== '' ? $candidate : ($id !== '' ? $id : 'Knowledge Base'), 0, 150);
-            }
+                    $optional = [
+                        'link', 'keywords', 'source_id', 'publisher', 'verification_status',
+                        'verified_on', 'notes', 'journal_code', 'journal_name', 'portal',
+                        'category', 'months', 'institution', 'knowledge_scope',
+                    ];
 
-            $activeValue = strtolower(trim((string) ($data['is_active'] ?? '1')));
-            $data['is_active'] = in_array($activeValue, ['1', 'ya', 'aktif', 'true', 'yes', 'on'], true);
-            $data['link'] = $data['link'] ?: null;
-            $data['keywords'] = $data['keywords'] ?: null;
+                    foreach ($optional as $field) {
+                        if (array_key_exists($field, $data)) {
+                            $data[$field] = trim((string) $data[$field]) ?: null;
+                        }
+                    }
 
-            $validator = Validator::make($data, [
-                'title' => ['required', 'string', 'max:150'],
-                'question' => ['required', 'string', 'max:2000'],
-                'keywords' => ['nullable', 'string', 'max:2000'],
-                'answer' => ['required', 'string', 'max:4000'],
-                'link' => ['nullable', 'url', 'max:500'],
-                'is_active' => ['boolean'],
-            ]);
+                    $scopeValue = mb_strtolower(
+                        trim((string) ($data['knowledge_scope'] ?? '').' '.(string) ($data['institution'] ?? '')),
+                        'UTF-8',
+                    );
+                    $data['knowledge_scope'] = str_contains($scopeValue, 'west')
+                        ? InstitutionRouter::WESTSCIENCE
+                        : InstitutionRouter::EAST_SANSKARA;
+                    unset($data['institution']);
 
-            if ($validator->fails()) {
-                $failed[] = ['row' => $rowNumber, 'errors' => $validator->errors()->all()];
+                    if (trim((string) ($data['title'] ?? '')) === '') {
+                        $candidate = in_array(strtolower((string) ($data['category'] ?? '')), ['all', 'publisher', 'portal', ''], true)
+                            ? (string) ($data['journal_name'] ?? '')
+                            : (string) ($data['category'] ?? '');
+                        $fallback = (string) ($data['source_id'] ?? '');
+                        $data['title'] = mb_substr($candidate !== '' ? $candidate : ($fallback !== '' ? $fallback : 'Knowledge Base'), 0, 150);
+                    }
 
-                continue;
-            }
+                    $activeValue = strtolower(trim((string) ($data['is_active'] ?? '1')));
+                    $data['is_active'] = in_array($activeValue, ['1', 'ya', 'aktif', 'true', 'yes', 'on'], true);
 
-            $validated = $validator->validated();
-            KnowledgeBase::updateOrCreate([
-                'title' => $validated['title'],
-                'question' => $validated['question'],
-            ], $validated);
-            $imported++;
+                    $validator = Validator::make($data, [
+                        'title' => ['required', 'string', 'max:150'],
+                        'question' => ['required', 'string', 'max:2000'],
+                        'keywords' => ['nullable', 'string', 'max:2000'],
+                        'answer' => ['required', 'string', 'max:4000'],
+                        'link' => ['nullable', 'url', 'max:500'],
+                        'is_active' => ['boolean'],
+                        'source_id' => ['nullable', 'string', 'max:30'],
+                        'publisher' => ['nullable', 'string', 'max:120'],
+                        'verification_status' => ['nullable', 'string', 'max:40'],
+                        'verified_on' => ['nullable', 'date'],
+                        'notes' => ['nullable', 'string'],
+                        'journal_code' => ['nullable', 'string', 'max:20'],
+                        'journal_name' => ['nullable', 'string', 'max:200'],
+                        'portal' => ['nullable', 'string', 'max:100'],
+                        'category' => ['nullable', 'string', 'max:50'],
+                        'months' => ['nullable', 'string', 'max:120'],
+                        'knowledge_scope' => ['required', 'string', 'in:east_sanskara,westscience'],
+                    ]);
+
+                    if ($validator->fails()) {
+                        $failed[] = ['row' => $rowNumber, 'errors' => $validator->errors()->all()];
+
+                        continue;
+                    }
+
+                    $validated = $validator->validated();
+                    $key = ! empty($validated['source_id'])
+                        ? ['source_id' => $validated['source_id']]
+                        : ['title' => $validated['title'], 'question' => $validated['question']];
+
+                    KnowledgeBase::updateOrCreate($key, $validated);
+                    $imported++;
+                }
+            });
+        } catch (\Throwable $e) {
+            report($e);
+            $this->addError('importFile', 'Impor gagal diproses. Tidak ada data yang disimpan.');
+
+            return;
         }
 
         $this->importReport = [
@@ -369,6 +439,7 @@ class KnowledgeBases extends Component
             'answer',
             'link',
             'is_active',
+            'knowledge_scope',
         ]], null, 'A1');
         $sheet->fromArray([[
             'Cara Submit Artikel',
@@ -377,12 +448,13 @@ class KnowledgeBases extends Component
             'Untuk mengirim artikel, lakukan submission melalui website jurnal.',
             'https://example.com/submit',
             'aktif',
+            'east_sanskara',
         ]], null, 'A2');
 
-        foreach (range('A', 'F') as $column) {
+        foreach (range('A', 'G') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
-        $sheet->getStyle('A1:F1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:G1')->getFont()->setBold(true);
 
         return response()->streamDownload(function () use ($spreadsheet) {
             (new Xlsx($spreadsheet))->save('php://output');

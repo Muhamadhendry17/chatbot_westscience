@@ -15,8 +15,13 @@
         function shell() {
             return {
                 open: false,
+                menuAnimating: false,
                 collapsed: document.documentElement.dataset.sidebar === 'hidden',
                 dark: document.documentElement.classList.contains('dark'),
+                animateMenu() {
+                    this.menuAnimating = true;
+                    window.setTimeout(() => this.menuAnimating = false, 280);
+                },
                 toggleTheme() {
                     this.dark = !this.dark;
                     document.documentElement.classList.toggle('dark', this.dark);
@@ -140,6 +145,44 @@
         .app-header { border-bottom: 1px solid var(--border); }
         @media (min-width: 1024px) {
             .app-header { border-bottom: 0; }
+        }
+
+        .menu-icon {
+            position: relative;
+            display: block;
+            width: 18px;
+            height: 14px;
+        }
+        .menu-icon span {
+            position: absolute;
+            left: 1px;
+            width: 16px;
+            height: 1.7px;
+            border-radius: 999px;
+            background: currentColor;
+            transition: top .24s cubic-bezier(.2, .8, .2, 1),
+                transform .24s cubic-bezier(.2, .8, .2, 1),
+                opacity .16s ease;
+        }
+        .menu-icon span:nth-child(1) { top: 1px; }
+        .menu-icon span:nth-child(2) { top: 6px; }
+        .menu-icon span:nth-child(3) { top: 11px; }
+        .menu-icon.is-open span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+        .menu-icon.is-open span:nth-child(2) { opacity: 0; transform: scaleX(.35); }
+        .menu-icon.is-open span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+        @media (prefers-reduced-motion: reduce) {
+            .menu-icon span { transition: none; }
+        }
+
+        .brand-logo {
+            background: #fff;
+            border: 1px solid rgba(100, 116, 139, .28);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+            padding: 2px;
+        }
+        html.dark .brand-logo {
+            border-color: rgba(255, 255, 255, .18);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
         }
 
         /* ---------- tooltip ---------- */
@@ -586,8 +629,7 @@
                 <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center" aria-label="{{ config('app.name') }}">
                     @if (file_exists(public_path('images/westscience-press.png')))
                         <img src="{{ asset('images/westscience-press.png') }}?v={{ filemtime(public_path('images/westscience-press.png')) }}"
-                             alt="Westscience Press" class="h-10 w-auto rounded-md"
-                             style="background:#fff; border: 1px solid var(--border-strong); padding: 2px">
+                             alt="WestScience Press" class="brand-logo h-11 w-auto rounded-md">
                     @else
                         <span class="flex h-[26px] w-[26px] items-center justify-center rounded-lg text-white"
                               style="background-image: linear-gradient(150deg, #cb3cff 10%, #7f25fb 90%)">
@@ -678,8 +720,10 @@
 
         <div class="min-w-0 flex-1">
             <header class="app-header flex h-16 items-center gap-3 px-4 sm:px-6 lg:h-14 lg:px-8">
-                <button type="button" @click="toggleSidebar()" class="btn-icon lg:-ml-1.5" aria-label="Buka menu" aria-controls="app-sidebar">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <button type="button" @click="animateMenu(); toggleSidebar()" class="btn-icon h-9 w-9 rounded-md border border-[var(--border)] bg-[var(--surface)]" aria-label="Buka menu" aria-controls="app-sidebar" :aria-expanded="open.toString()">
+                    <span class="menu-icon" :class="{ 'is-open': open || menuAnimating }" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </span>
                 </button>
                 <span class="text-base font-semibold title lg:hidden">{{ $title ?? 'Dashboard' }}</span>
             </header>
