@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\KnowledgeBase;
 use App\Models\Message;
 use App\Services\Chatbot\AiResolver;
+use App\Services\Chatbot\ConversationFlow;
 use App\Services\Chatbot\InstitutionRouter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -60,10 +61,19 @@ class Unanswered extends Component
             return;
         }
 
-        $scope = app(InstitutionRouter::class)->detect(
+        $scope = app(InstitutionRouter::class)->resolveFromKnowledgeBase(
             (string) $body,
-            $message->conversation->knowledge_scope,
+            $message->conversation->knowledge_scope_confirmed
+                ? $message->conversation->knowledge_scope
+                : null,
         );
+
+        if ($scope === null) {
+            $this->suggestionErrors[$id] = ConversationFlow::publisherChoiceReply();
+
+            return;
+        }
+
         $entries = KnowledgeBase::active()
             ->where(function ($q) use ($scope) {
                 $q->where('knowledge_scope', $scope)->orWhereNull('knowledge_scope');

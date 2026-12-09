@@ -17,19 +17,57 @@ final class KnowledgeMatcher
 
     public function pick(array $ranked, float $threshold = 0.6): ?MatchResult
     {
+        return $this->decide($ranked, $threshold)->entry;
+    }
+
+    public function decide(array $ranked, float $threshold = 0.6): MatchDecision
+    {
         if ($ranked === [] || $ranked[0]->score < $threshold) {
-            return null;
+            return new MatchDecision(null, false, $ranked[1] ?? null);
         }
 
         $best = $ranked[0];
+        $runnerUp = $ranked[1] ?? null;
 
-        if ($best->score < self::CERTAIN && isset($ranked[1])
-            && $ranked[1]->score >= $threshold
-            && $best->score - $ranked[1]->score < self::AMBIGUITY_MARGIN) {
-            return null;
+        if ($best->score < self::CERTAIN && $runnerUp !== null
+            && $runnerUp->score >= $threshold
+            && $best->score - $runnerUp->score < self::AMBIGUITY_MARGIN) {
+            if ($this->sameScope($best, $runnerUp)) {
+                return new MatchDecision($best, false, $runnerUp);
+            }
+
+            return new MatchDecision(null, true, $runnerUp);
         }
 
-        return $best;
+        return new MatchDecision($best, false, $runnerUp);
+    }
+
+    private function sameScope(MatchResult $a, MatchResult $b): bool
+    {
+        $category = (string) $a->entry->category;
+
+        if (in_array($category, [
+            'apc', 'biaya_pembayaran', 'biaya_submission', 'fasttrack', 'ringkasan_apc',
+        ], true)) {
+            return false;
+        }
+
+        $answerA = trim((string) ($a->entry->answer ?? ''));
+        $answerB = trim((string) ($b->entry->answer ?? ''));
+
+        if ($answerA !== '' && $answerA === $answerB) {
+            return true;
+        }
+
+        $codeA = (string) $a->entry->journal_code;
+        $codeB = (string) $b->entry->journal_code;
+
+        if (in_array($codeA, ['', 'ALL'], true) || in_array($codeB, ['', 'ALL'], true)) {
+            return false;
+        }
+
+        return $codeA === $codeB
+            && $category === (string) $b->entry->category;
     }
 
     public function rank(string $message, iterable $entries): array

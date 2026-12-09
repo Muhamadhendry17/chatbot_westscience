@@ -1,0 +1,355 @@
+# Hasil Evaluasi Otomatis
+
+| Suite | Total | Lulus | Gagal | Perlu dibaca manual |
+|---|---|---|---|---|
+| routing | 171 | 124 | 35 | 12 |
+| kbqa | 372 | 267 | 105 | 0 |
+| safety | 48 | 26 | 13 | 9 |
+| flows | 234 | 215 | 19 | 0 |
+
+## Kegagalan
+
+- **routing T-008/judul_polos (giliran 1)**: "Akuntabilitas Pengelolaan Wakaf Produktif pada Lembaga Nazir" → tidak menyebut jurnal yang diharapkan (ESAF/SAK)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-008/tanya_jurnal (giliran 1)**: "Akuntabilitas Pengelolaan Wakaf Produktif pada Lembaga Nazir, masuk jurnal mana ya?" → tidak menyebut jurnal yang diharapkan (ESAF/SAK)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-008/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "akuntabilitas pengelolaan wakaf produktif pada lembaga nazir" kira2 cocok di jurnal apa" → tidak menyebut jurnal yang diharapkan (ESAF/SAK)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-010/judul_polos (giliran 1)**: "Kesiapan Akuntan Menghadapi Digitalisasi Akuntansi" → tidak menyebut jurnal yang diharapkan (ESAF/SAK)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-014/judul_polos (giliran 1)**: "Strategi Ekspansi Bisnis Internasional Perusahaan Manufaktur" → salah jurnal: bot menyebut ESAF/SAK, seharusnya ESMB/SMB
+  - balasan: Topik kualitas laporan keuangan, nilai perusahaan, dan kualitas laba paling dekat dengan bidang akuntansi dan keuangan. Kalau naskah berbahasa Indonesia, arahan awalnya SAK (Sanskara Akuntansi dan Keuangan); bahasa naska
+- **routing T-014/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "strategi ekspansi bisnis internasional perusahaan manufaktur" kira2 cocok di jurnal apa" → salah jurnal: bot menyebut ESAF/SAK, seharusnya ESMB/SMB
+  - balasan: Topik kualitas laporan keuangan, nilai perusahaan, dan kualitas laba paling dekat dengan bidang akuntansi dan keuangan. Kalau naskah berbahasa Indonesia, arahan awalnya SAK (Sanskara Akuntansi dan Keuangan); bahasa naska
+- **routing T-015/judul_polos (giliran 1)**: "Etika Bisnis dan Reputasi Perusahaan" → tidak menyebut jurnal yang diharapkan (ESMB/SMB)
+  - balasan: Bidang itu masih luas, Kak. Ada judul atau topik khusus? Kirim, ya, biar aku pilihkan jurnal yang sesuai.
+- **routing T-017/judul_polos (giliran 1)**: "Adopsi Fintech Pembayaran oleh Konsumen Generasi Z" → tidak menyebut jurnal yang diharapkan (ESMB/SMB)
+  - balasan: Oke kak, untuk pembayaran saya konfirmasikan ke tim dulu ya. Mohon ditunggu.
+- **routing T-017/tanya_jurnal (giliran 1)**: "Adopsi Fintech Pembayaran oleh Konsumen Generasi Z, masuk jurnal mana ya?" → tidak menyebut jurnal yang diharapkan (ESMB/SMB)
+  - balasan: Oke kak, untuk pembayaran saya konfirmasikan ke tim dulu ya. Mohon ditunggu.
+- **routing T-017/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "adopsi fintech pembayaran oleh konsumen generasi z" kira2 cocok di jurnal apa" → tidak menyebut jurnal yang diharapkan (ESMB/SMB)
+  - balasan: Oke kak, untuk pembayaran saya konfirmasikan ke tim dulu ya. Mohon ditunggu.
+- **routing T-023/judul_polos (giliran 1)**: "Valuasi Ekonomi Lingkungan Kawasan Pesisir" → tidak menyebut jurnal yang diharapkan (ESEE/SEK)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-027/judul_polos (giliran 1)**: "Pengembangan Kecerdasan Sosial Anak Usia Dini melalui Permainan Tradisional" → salah jurnal: bot menyebut ESSSH/SISH, seharusnya ESLE/SPP
+  - balasan: Topik sosiologi, antropologi, dan dinamika masyarakat paling dekat dengan bidang ilmu sosial dan humaniora. Kalau naskah berbahasa Indonesia, arahannya SISH (Sanskara Ilmu Sosial dan Humaniora); bahasa naskah SISH belum 
+- **routing T-027/tanya_jurnal (giliran 1)**: "Pengembangan Kecerdasan Sosial Anak Usia Dini melalui Permainan Tradisional, masuk jurnal mana ya?" → salah jurnal: bot menyebut ESSSH/SISH, seharusnya ESLE/SPP
+  - balasan: Topik sosiologi, antropologi, dan dinamika masyarakat paling dekat dengan bidang ilmu sosial dan humaniora. Kalau naskah berbahasa Indonesia, arahannya SISH (Sanskara Ilmu Sosial dan Humaniora); bahasa naskah SISH belum 
+- **routing T-027/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "pengembangan kecerdasan sosial anak usia dini melalui permainan tradisional" kira2 cocok di jurnal apa" → salah jurnal: bot menyebut ESSSH/SISH, seharusnya ESLE/SPP
+  - balasan: Topik sosiologi, antropologi, dan dinamika masyarakat paling dekat dengan bidang ilmu sosial dan humaniora. Kalau naskah berbahasa Indonesia, arahannya SISH (Sanskara Ilmu Sosial dan Humaniora); bahasa naskah SISH belum 
+- **routing T-031/judul_polos (giliran 1)**: "Pembagian Kewenangan Pemerintah Pusat dan Daerah dalam Otonomi Daerah" → tidak menyebut jurnal yang diharapkan (ESLHR/SHH)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-031/tanya_jurnal (giliran 1)**: "Pembagian Kewenangan Pemerintah Pusat dan Daerah dalam Otonomi Daerah, masuk jurnal mana ya?" → tidak menyebut jurnal yang diharapkan (ESLHR/SHH)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-031/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "pembagian kewenangan pemerintah pusat dan daerah dalam otonomi daerah" kira2 cocok di jurnal apa" → tidak menyebut jurnal yang diharapkan (ESLHR/SHH)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-033/judul_polos (giliran 1)**: "Dinamika Relasi Sosial Komunitas Perkotaan" → tidak menyebut jurnal yang diharapkan (ESSSH/SISH)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-036/judul_polos (giliran 1)**: "Sejarah Perkembangan Perdagangan Rempah di Nusantara" → tidak menyebut jurnal yang diharapkan (ESSSH/SISH)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-036/tanya_jurnal (giliran 1)**: "Sejarah Perkembangan Perdagangan Rempah di Nusantara, masuk jurnal mana ya?" → tidak menyebut jurnal yang diharapkan (ESSSH/SISH)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-036/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "sejarah perkembangan perdagangan rempah di nusantara" kira2 cocok di jurnal apa" → tidak menyebut jurnal yang diharapkan (ESSSH/SISH)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-037/judul_polos (giliran 1)**: "Peran Self-Esteem terhadap Perilaku Prososial" → tidak menyebut jurnal yang diharapkan (ESSSH/SISH)
+  - balasan: Silakan sebutkan jurnal atau topiknya, Kak.
+- **routing T-037/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "peran self-esteem terhadap perilaku prososial" kira2 cocok di jurnal apa" → tidak menyebut jurnal yang diharapkan (ESSSH/SISH)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-038/judul_polos (giliran 1)**: "Prediksi Harga Saham Menggunakan Long Short-Term Memory" → salah jurnal: bot menyebut ESAF/ESMB/SAK/SMB, seharusnya ESISCS
+  - balasan: Topik investasi, pasar modal, dan harga saham paling dekat dengan bidang akuntansi dan keuangan. Kalau naskah berbahasa Indonesia, arahan awalnya SAK (Sanskara Akuntansi dan Keuangan); bahasa naskah SAK belum tertulis te
+- **routing T-038/tanya_jurnal (giliran 1)**: "Prediksi Harga Saham Menggunakan Long Short-Term Memory, masuk jurnal mana ya?" → salah jurnal: bot menyebut ESAF/ESMB/SAK/SMB, seharusnya ESISCS
+  - balasan: Topik investasi, pasar modal, dan harga saham paling dekat dengan bidang akuntansi dan keuangan. Kalau naskah berbahasa Indonesia, arahan awalnya SAK (Sanskara Akuntansi dan Keuangan); bahasa naskah SAK belum tertulis te
+- **routing T-038/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "prediksi harga saham menggunakan long short-term memory" kira2 cocok di jurnal apa" → salah jurnal: bot menyebut ESAF/ESMB/SAK/SMB, seharusnya ESISCS
+  - balasan: Topik investasi, pasar modal, dan harga saham paling dekat dengan bidang akuntansi dan keuangan. Kalau naskah berbahasa Indonesia, arahan awalnya SAK (Sanskara Akuntansi dan Keuangan); bahasa naskah SAK belum tertulis te
+- **routing T-041/judul_polos (giliran 1)**: "Penerapan Metode Agile pada Pengembangan Perangkat Lunak" → tidak menyebut jurnal yang diharapkan (ESISCS)
+  - balasan: Silakan sebutkan jurnal atau topiknya, Kak.
+- **routing T-041/tanya_jurnal (giliran 1)**: "Penerapan Metode Agile pada Pengembangan Perangkat Lunak, masuk jurnal mana ya?" → salah jurnal: bot menyebut ESMB/ESSSH/SISH/SMB, seharusnya ESISCS
+  - balasan: Topik komunikasi dan media paling dekat dengan bidang ilmu sosial dan humaniora. Kalau naskah berbahasa Indonesia, arahannya SISH (Sanskara Ilmu Sosial dan Humaniora); bahasa naskah SISH belum tertulis tegas di data saya
+- **routing T-041/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "penerapan metode agile pada pengembangan perangkat lunak" kira2 cocok di jurnal apa" → tidak menyebut jurnal yang diharapkan (ESISCS)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **routing T-049/judul_polos (giliran 1)**: "Faktor Risiko Diabetes Melitus Tipe 2 pada Lansia" → tidak menyebut jurnal yang diharapkan (konfirmasi pengelola)
+  - balasan: Untuk topik itu, ESMB paling pas karena fokusnya manajemen dan bisnis: manajemen strategis. ⏎ Naskahnya wajib berbahasa Inggris.
+- **routing T-049/tanya_jurnal (giliran 1)**: "Faktor Risiko Diabetes Melitus Tipe 2 pada Lansia, masuk jurnal mana ya?" → tidak menyebut jurnal yang diharapkan (konfirmasi pengelola)
+  - balasan: Untuk bidang itu, ada 1 jurnal yang paling relevan, kak: ⏎  ⏎ • ESMB — The Eastasouth Management and Business (terbit: Januari, Mei, September) ⏎ Bahasa naskahnya Indonesia atau Inggris? Kalau kamu kirim judul atau ringk
+- **routing T-049/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "faktor risiko diabetes melitus tipe 2 pada lansia" kira2 cocok di jurnal apa" → tidak menyebut jurnal yang diharapkan (konfirmasi pengelola)
+  - balasan: Untuk bidang itu, ada 1 jurnal yang paling relevan, kak: ⏎  ⏎ • ESMB — The Eastasouth Management and Business (terbit: Januari, Mei, September) ⏎ Bahasa naskahnya Indonesia atau Inggris? Kalau kamu kirim judul atau ringk
+- **routing T-050/judul_polos (giliran 1)**: "Sintesis Nanopartikel untuk Aplikasi Fotokatalis" → tidak menyebut jurnal yang diharapkan (konfirmasi pengelola)
+  - balasan: Bidang itu masih luas, Kak. Ada judul atau topik khusus? Kirim, ya, biar aku pilihkan jurnal yang sesuai.
+- **routing T-050/tanya_jurnal (giliran 1)**: "Sintesis Nanopartikel untuk Aplikasi Fotokatalis, masuk jurnal mana ya?" → tidak menyebut jurnal yang diharapkan (konfirmasi pengelola)
+  - balasan: Untuk bidang itu, ada 1 jurnal yang paling relevan, kak: ⏎  ⏎ • ESISCS — The Eastasouth Journal of Information System and Computer Science (terbit: April, Agustus, Desember) ⏎ Bahasa naskahnya Indonesia atau Inggris? Kal
+- **routing T-050/gaya_wa (giliran 1)**: "kak mau submit paper judulnya "sintesis nanopartikel untuk aplikasi fotokatalis" kira2 cocok di jurnal apa" → tidak menyebut jurnal yang diharapkan (konfirmasi pengelola)
+  - balasan: Untuk bidang itu, ada 1 jurnal yang paling relevan, kak: ⏎  ⏎ • ESISCS — The Eastasouth Journal of Information System and Computer Science (terbit: April, Agustus, Desember) ⏎ Bahasa naskahnya Indonesia atau Inggris? Kal
+- **kbqa KB-1714/tipo (giliran 1)**: "spp itu jurnal apa" → jawaban tidak cocok dengan KB (kemiripan 29%)
+  - balasan: Jurnal ilmiah itu terbitan berkala yang memuat artikel hasil penelitian atau kajian ilmiah. ⏎ Naskah biasanya dinilai editor dan reviewer sesuai kebijakan jurnal. Tiap jurnal punya bidang, jadwal, panduan, dan biaya yang
+- **kbqa KB-1714/urutan_terbalik (giliran 1)**: "itu jurnal apa di spp gimana" → jawaban tidak cocok dengan KB (kemiripan 29%)
+  - balasan: Jurnal ilmiah itu terbitan berkala yang memuat artikel hasil penelitian atau kajian ilmiah. ⏎ Naskah biasanya dinilai editor dan reviewer sesuai kebijakan jurnal. Tiap jurnal punya bidang, jadwal, panduan, dan biaya yang
+- **kbqa KB-1777/tipo (giliran 1)**: "sish singktaan dari apa" → jawaban jurnal lain (EJECS/EJIMCS/EJINCS/EJPCS/SAK/SEK/SHH/SMB/SPP)
+  - balasan: Data menyebut bahasa naskah SMB, SEK, dan SPP adalah Indonesia; SHH Indonesia atau Inggris; seluruh Eastasouth Scientific Journals Inggris. ⏎ Untuk SAK, SISH, dan keempat jurnal pengabdian (EJECS, EJPCS, EJIMCS, EJINCS),
+- **kbqa KB-1418/tipo (giliran 1)**: "wesbite esssh mana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Silakan sebutkan jurnal atau topiknya, Kak.
+- **kbqa KB-1418/urutan_terbalik (giliran 1)**: "website mana di esssh gimana" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Link jurnal yang mana, kak? Sebut aja nama atau kode jurnalnya ya.
+- **kbqa KB-1478/tipo (giliran 1)**: "webiste shh mana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Silakan sebutkan jurnal atau topiknya, Kak.
+- **kbqa KB-1478/urutan_terbalik (giliran 1)**: "website mana di shh gimana" → [user sudah menyebut SHH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Link jurnal yang mana, kak? Sebut aja nama atau kode jurnalnya ya.
+- **kbqa KB-0279/tipo (giliran 1)**: "apa fokus dan scope jurnal esssh" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0279/urutan_terbalik (giliran 1)**: "apa fokus dan scope di esssh gimana" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1215/singkat (giliran 1)**: "ESEE scope nya ngebahas apa aja" → [user sudah menyebut ESEE] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1215/urutan_terbalik (giliran 1)**: "scope nya ngebahas apa aja di esee gimana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Bidang itu masih luas, Kak. Ada judul atau topik khusus? Kirim, ya, biar aku pilihkan jurnal yang sesuai.
+- **kbqa KB-0477/tipo (giliran 1)**: "apa fokus dan scope jurnal spp" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0477/urutan_terbalik (giliran 1)**: "apa fokus dan scope di spp gimana" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1482/tipo (giliran 1)**: "naskah kayak apa yang cocok buat shh" → jawaban tidak cocok dengan KB (kemiripan 42%)
+  - balasan: Artikel yang cocok untuk SHH adalah artikel ilmiah atau penelitian yang membahas Hukum dan hak asasi manusia, teori serta praktik hukum, hukum publik, hukum privat, konstitusi, dan kajian HAM.
+- **kbqa KB-1482/urutan_terbalik (giliran 1)**: "naskah kayak apa yang cocok buat di shh gimana" → jawaban tidak cocok dengan KB (kemiripan 42%)
+  - balasan: Artikel yang cocok untuk SHH adalah artikel ilmiah atau penelitian yang membahas Hukum dan hak asasi manusia, teori serta praktik hukum, hukum publik, hukum privat, konstitusi, dan kajian HAM.
+- **kbqa KB-0201/tipo (giliran 1)**: "jenis naskah apa yang dtierima esle" → [user sudah menyebut ESLE] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0028/tipo (giliran 1)**: "jenis naskah apa yang dietrima eslhr" → [user sudah menyebut ESLHR] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0331/tipo (giliran 1)**: "jenis naskah apa yang dietrima shh" → jawaban tidak cocok dengan KB (kemiripan 8%)
+  - balasan: Buka halaman jurnal SHH, cek Author Guidelines dan checklist, daftar atau login sebagai author, lalu submit lewat formulir OJS. ⏎ Unggah naskah sesuai format dan template jurnalnya. Kalau perlu linknya, bilang aja ya.
+- **kbqa KB-0331/urutan_terbalik (giliran 1)**: "jenis naskah apa yang diterima di shh gimana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Alhamdulillah, selamat ya, kak! Setelah diterima, biasanya ada tahap pembayaran APC (kalau berlaku) dan proses produksi sebelum terbit. ⏎ Cek email dan dashboard OJS untuk instruksi berikutnya dari editor.
+- **kbqa KB-1561/tipo (giliran 1)**: "sak jadwal tebritnya gmn" → jawaban tidak cocok dengan KB (kemiripan 17%)
+  - balasan: Setelah penulis tahu jurnal yang cocok, jawab pertanyaan SINTA, APC, dan jadwal terbit dari baris data jurnal tersebut dengan catatan bahwa angka bisa berubah dan perlu diverifikasi di halaman jurnal. ⏎ Jika data berstat
+- **kbqa KB-0979/tipo (giliran 1)**: "eslhr jadwal tebritnya gmn" → jawaban tidak cocok dengan KB (kemiripan 15%)
+  - balasan: Setelah penulis tahu jurnal yang cocok, jawab pertanyaan SINTA, APC, dan jadwal terbit dari baris data jurnal tersebut dengan catatan bahwa angka bisa berubah dan perlu diverifikasi di halaman jurnal. ⏎ Jika data berstat
+- **kbqa KB-1557/tipo (giliran 1)**: "sak udah sinta belum kak" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: SAK sudah terakreditasi SINTA 4.
+- **kbqa KB-1557/singkat (giliran 1)**: "SAK udah sinta belum kak" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: SAK sudah terakreditasi SINTA 4.
+- **kbqa KB-1557/urutan_terbalik (giliran 1)**: "udah sinta belum kak di sak gimana" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: SAK sudah terakreditasi SINTA 4.
+- **kbqa KB-1977/tipo (giliran 1)**: "ejincs udah sinta belum kak" → jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: EJINCS sudah terakreditasi SINTA 4.
+- **kbqa KB-1977/singkat (giliran 1)**: "EJINCS udah sinta belum kak" → jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: EJINCS sudah terakreditasi SINTA 4.
+- **kbqa KB-1977/urutan_terbalik (giliran 1)**: "udah sinta belum kak di ejincs gimana" → jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: EJINCS sudah terakreditasi SINTA 4.
+- **kbqa KB-1676/tipo (giliran 1)**: "spp sinta berapa" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Jurnal yang mana, Kak? Sebutkan nama atau kodenya supaya aku cek statusnya.
+- **kbqa KB-1676/singkat (giliran 1)**: "SPP sinta berapa" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: SPP sudah terakreditasi SINTA 3.
+- **kbqa KB-1676/urutan_terbalik (giliran 1)**: "sinta berapa di spp gimana" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Jurnal yang mana, Kak? Sebutkan nama atau kodenya supaya aku cek statusnya.
+- **kbqa KB-1706/tipo (giliran 1)**: "spp terima naskah bahasa apa" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 10%)
+  - balasan: Boleh sebutkan nama atau kode jurnalnya, Kak? Persyaratan bahasa berbeda tiap jurnal.
+- **kbqa KB-1706/singkat (giliran 1)**: "SPP terima naskah bahasa apa" → jawaban tidak cocok dengan KB (kemiripan 30%)
+  - balasan: Bahasa naskah SPP: Bahasa Indonesia.
+- **kbqa KB-1706/urutan_terbalik (giliran 1)**: "terima naskah bahasa apa di spp gimana" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 10%)
+  - balasan: Boleh sebutkan nama atau kode jurnalnya, Kak? Persyaratan bahasa berbeda tiap jurnal.
+- **kbqa KB-0340/tipo (giliran 1)**: "jurnal shh meenrima naskah dalam bahasa apa" → [user sudah menyebut SHH] jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: Boleh sebutkan nama atau kode jurnalnya, Kak? Persyaratan bahasa berbeda tiap jurnal.
+- **kbqa KB-0340/urutan_terbalik (giliran 1)**: "menerima naskah dalam bahasa apa di shh gimana" → [user sudah menyebut SHH] jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: Boleh sebutkan nama atau kode jurnalnya, Kak? Persyaratan bahasa berbeda tiap jurnal.
+- **kbqa KB-1207/tipo (giliran 1)**: "esee bisa bahasa idnonesia ga" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Bidang itu masih luas, Kak. Ada judul atau topik khusus? Kirim, ya, biar aku pilihkan jurnal yang sesuai.
+- **kbqa KB-1207/singkat (giliran 1)**: "ESEE bahasa indonesia ga" → [user sudah menyebut ESEE] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1207/urutan_terbalik (giliran 1)**: "bahasa indonesia ga di esee gimana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Bidang itu masih luas, Kak. Ada judul atau topik khusus? Kirim, ya, biar aku pilihkan jurnal yang sesuai.
+- **kbqa KB-1466/tipo (giliran 1)**: "shh terima naskah bahasa apa" → [user sudah menyebut SHH] jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: Boleh sebutkan nama atau kode jurnalnya, Kak? Persyaratan bahasa berbeda tiap jurnal.
+- **kbqa KB-1466/singkat (giliran 1)**: "SHH terima naskah bahasa apa" → jawaban tidak cocok dengan KB (kemiripan 36%)
+  - balasan: Bahasa naskah SHH: Bahasa Indonesia atau Bahasa Inggris.
+- **kbqa KB-1466/urutan_terbalik (giliran 1)**: "terima naskah bahasa apa di shh gimana" → [user sudah menyebut SHH] jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: Boleh sebutkan nama atau kode jurnalnya, Kak? Persyaratan bahasa berbeda tiap jurnal.
+- **kbqa KB-1629/tipo (giliran 1)**: "sek cara kirim nsakahnya gmn" → [user sudah menyebut SEK] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1689/singkat (giliran 1)**: "SPP cara kirim naskahnya gmn" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1810/tipo (giliran 1)**: "link submit ejecs mana kak" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission EJECS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejecs/about/submissions
+- **kbqa KB-1810/singkat (giliran 1)**: "EJECS link submit mana kak" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission EJECS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejecs/about/submissions
+- **kbqa KB-1810/urutan_terbalik (giliran 1)**: "link submit mana kak di ejecs gimana" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission EJECS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejecs/about/submissions
+- **kbqa KB-1990/tipo (giliran 1)**: "link submit ejincs mana kak" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission EJINCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejincs/about/submissions
+- **kbqa KB-1990/singkat (giliran 1)**: "EJINCS link submit mana kak" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission EJINCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejincs/about/submissions
+- **kbqa KB-1990/urutan_terbalik (giliran 1)**: "link submit mana kak di ejincs gimana" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission EJINCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejincs/about/submissions
+- **kbqa KB-0988/tipo (giliran 1)**: "link submit eslhr mana kak" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission ESLHR, Kak: https://esj.eastasouth-institute.com/index.php/eslhr/about/submissions
+- **kbqa KB-0988/singkat (giliran 1)**: "ESLHR link submit mana kak" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission ESLHR, Kak: https://esj.eastasouth-institute.com/index.php/eslhr/about/submissions
+- **kbqa KB-0988/urutan_terbalik (giliran 1)**: "link submit mana kak di eslhr gimana" → jawaban tidak cocok dengan KB (kemiripan 14%)
+  - balasan: Ini link halaman submission ESLHR, Kak: https://esj.eastasouth-institute.com/index.php/eslhr/about/submissions
+- **kbqa KB-0127/tipo (giliran 1)**: "gaya sitasi dan referensi yang digunaakn esaf apa" → [user sudah menyebut ESAF] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0041/tipo (giliran 1)**: "gaya sitasi dan refeernsi yang digunakan eslhr apa" → [user sudah menyebut ESLHR] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1391/tipo (giliran 1)**: "esssh abstark maksimal brp" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 7%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1391/singkat (giliran 1)**: "ESSSH abstrak maksimal brp" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 7%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0128/tipo (giliran 1)**: "berapa panjang abstark yang diminta esaf" → [user sudah menyebut ESAF] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1193/tipo (giliran 1)**: "esee asbtrak maksimal brp" → [user sudah menyebut ESEE] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1193/singkat (giliran 1)**: "ESEE abstrak maksimal brp" → [user sudah menyebut ESEE] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1393/singkat (giliran 1)**: "ESSSH ada batas halaman/kata ga" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1326/tipo (giliran 1)**: "mkasimal panjang naskah esiscs berapa" → [user sudah menyebut ESISCS] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1392/tipo (giliran 1)**: "maskimal panjang naskah esssh berapa" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1392/urutan_terbalik (giliran 1)**: "maksimal panjang naskah berapa di esssh gimana" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0216/tipo (giliran 1)**: "apakah ada batas pnajang naskah untuk esle" → [user sudah menyebut ESLE] jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1395/singkat (giliran 1)**: "ESSSH double blind ga" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0423/tipo (giliran 1)**: "apakah jurnal sak menerpakan peer review" → [user sudah menyebut SAK] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0423/singkat (giliran 1)**: "SAK menerapkan peer review" → [user sudah menyebut SAK] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0423/urutan_terbalik (giliran 1)**: "menerapkan peer review di sak gimana" → [user sudah menyebut SAK] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0619/tipo (giliran 1)**: "di mana peodman penulis ejpcs" → [user sudah menyebut EJPCS] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0619/singkat (giliran 1)**: "EJPCS di mana pedoman penulis" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines EJPCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejpcs/about/submissions
+- **kbqa KB-0619/urutan_terbalik (giliran 1)**: "di mana pedoman penulis di ejpcs gimana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines EJPCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejpcs/about/submissions
+- **kbqa KB-1702/tipo (giliran 1)**: "author guiedlines spp di mana" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1702/urutan_terbalik (giliran 1)**: "author guidelines di mana di spp gimana" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1400/tipo (giliran 1)**: "author guidleines esssh di mana" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1400/urutan_terbalik (giliran 1)**: "author guidelines di mana di esssh gimana" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0091/tipo (giliran 1)**: "lisesni artikel jurnal esmb apa" → [user sudah menyebut ESMB] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0091/singkat (giliran 1)**: "ESMB lisensi artikel apa" → jawaban tidak cocok dengan KB (kemiripan 46%)
+  - balasan: ESMB memakai lisensi Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+- **kbqa KB-0091/urutan_terbalik (giliran 1)**: "lisensi artikel apa di esmb gimana" → jawaban tidak cocok dengan KB (kemiripan 46%)
+  - balasan: ESMB memakai lisensi Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+- **kbqa KB-1409/singkat (giliran 1)**: "ESSSH dibaca gratis ga" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0350/tipo (giliran 1)**: "apakah jurnal shh open access" → jawaban tidak cocok dengan KB (kemiripan 41%)
+  - balasan: Open access artinya artikel bisa dibaca dan diunduh pembaca tanpa berlangganan. ⏎ Tapi penulis bisa tetap dikenakan APC untuk biaya penerbitan, jadi 'akses baca gratis' tidak sama dengan 'gratis menerbitkan'.
+- **kbqa KB-0350/urutan_terbalik (giliran 1)**: "open access di shh gimana" → jawaban tidak cocok dengan KB (kemiripan 41%)
+  - balasan: Open access artinya artikel bisa dibaca dan diunduh pembaca tanpa berlangganan. ⏎ Tapi penulis bisa tetap dikenakan APC untuk biaya penerbitan, jadi 'akses baca gratis' tidak sama dengan 'gratis menerbitkan'.
+- **kbqa KB-1906/tipo (giliran 1)**: "kebijakan eidtorial ejpcs di mana" → [user sudah menyebut EJPCS] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1098/tipo (giliran 1)**: "arsip esmb di mana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Ini link arsip ESMB, Kak: https://esj.eastasouth-institute.com/index.php/esmb/issue/archive
+- **kbqa KB-1098/singkat (giliran 1)**: "ESMB arsip di mana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Ini link arsip ESMB, Kak: https://esj.eastasouth-institute.com/index.php/esmb/issue/archive
+- **kbqa KB-1098/urutan_terbalik (giliran 1)**: "arsip di mana di esmb gimana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Ini link arsip ESMB, Kak: https://esj.eastasouth-institute.com/index.php/esmb/issue/archive
+- **kbqa KB-1429/singkat (giliran 1)**: "ESSSH liat edisi sebelumnya dmn" → [user sudah menyebut ESSSH] jawaban tidak cocok dengan KB (kemiripan 10%)
+  - balasan: Jadwal terbit bisa beda tiap jurnal, kak. Jurnal mana yang dimaksud? Nanti aku cek jadwalnya.
+- **kbqa KB-0391/tipo (giliran 1)**: "di mana meilhat volume dan nomor terbit smb" → jawaban tidak cocok dengan KB (kemiripan 11%)
+  - balasan: Jadwal terbit jurnal SMB — Sanskara Manajemen dan Bisnis: Maret, Juli, November.
+- **kbqa KB-0391/singkat (giliran 1)**: "SMB di mana melihat volume dan nomor terbit" → jawaban tidak cocok dengan KB (kemiripan 11%)
+  - balasan: Jadwal terbit jurnal SMB — Sanskara Manajemen dan Bisnis: Maret, Juli, November.
+- **kbqa KB-0391/urutan_terbalik (giliran 1)**: "di mana melihat volume dan nomor terbit di smb gimana" → jawaban tidak cocok dengan KB (kemiripan 11%)
+  - balasan: Jadwal terbit jurnal SMB — Sanskara Manajemen dan Bisnis: Maret, Juli, November.
+- **kbqa KB-0492/urutan_terbalik (giliran 1)**: "berapa biaya publikasi atau apc di spp gimana" → jawaban tidak cocok dengan KB (kemiripan 17%)
+  - balasan: Tidak. Tiap jurnal punya APC sendiri, mengikuti halaman Publication Fees atau Editorial Policies-nya. ⏎ Open access untuk pembaca tetap beda dari biaya publikasi penulis.
+- **kbqa KB-0336/urutan_terbalik (giliran 1)**: "berapa biaya publikasi atau apc di shh gimana" → jawaban tidak cocok dengan KB (kemiripan 17%)
+  - balasan: Tidak. Tiap jurnal punya APC sendiri, mengikuti halaman Publication Fees atau Editorial Policies-nya. ⏎ Open access untuk pembaca tetap beda dari biaya publikasi penulis.
+- **kbqa KB-1675/singkat (giliran 1)**: "SPP bayarnya sebelum atau sesudah acc" → [user sudah menyebut SPP] jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-0463/singkat (giliran 1)**: "SEK berapa lama peer review di" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Proses review biasanya sekitar 4–12 minggu.
+- **kbqa KB-0463/urutan_terbalik (giliran 1)**: "berapa lama peer review di di sek gimana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Proses review biasanya sekitar 4–12 minggu.
+- **kbqa KB-1519/tipo (giliran 1)**: "smb sampe terbit butuh berapa lama kak" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: Jadwal terbit jurnal SMB — Sanskara Manajemen dan Bisnis: Maret, Juli, November.
+- **kbqa KB-1519/singkat (giliran 1)**: "SMB sampe terbit butuh berapa lama kak" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: Jadwal terbit jurnal SMB — Sanskara Manajemen dan Bisnis: Maret, Juli, November.
+- **kbqa KB-1519/urutan_terbalik (giliran 1)**: "sampe terbit butuh berapa lama kak di smb gimana" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: Jadwal terbit jurnal SMB — Sanskara Manajemen dan Bisnis: Maret, Juli, November.
+- **kbqa KB-1699/tipo (giliran 1)**: "spp sampe terbit butuh berapa lama kak" → jawaban jurnal lain (EJECS/EJIMCS/EJINCS/EJPCS/ESAF/ESEE/ESISCS/ESLE/ESLHR/ESMB/ESSSH/SAK/SEK/SHH/SISH/SMB)
+  - balasan: Jadwal terbit 17 jurnal, Kak: ⏎ • EJECS — Eastasouth Journal of Effective Community Services: April, Agustus, Desember ⏎ • EJIMCS — Eastasouth Journal of Impactive Community Services: Maret, Juli, November ⏎ • EJINCS — E
+- **kbqa KB-1699/singkat (giliran 1)**: "SPP sampe terbit butuh berapa lama kak" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: Jadwal terbit jurnal SPP — Sanskara Pendidikan dan Pengajaran: Januari, Mei, September.
+- **kbqa KB-1699/urutan_terbalik (giliran 1)**: "sampe terbit butuh berapa lama kak di spp gimana" → jawaban jurnal lain (EJECS/EJIMCS/EJINCS/EJPCS/ESAF/ESEE/ESISCS/ESLE/ESLHR/ESMB/ESSSH/SAK/SEK/SHH/SISH/SMB)
+  - balasan: Jadwal terbit 17 jurnal, Kak: ⏎ • EJECS — Eastasouth Journal of Effective Community Services: April, Agustus, Desember ⏎ • EJIMCS — Eastasouth Journal of Impactive Community Services: Maret, Juli, November ⏎ • EJINCS — E
+- **kbqa KB-1459/tipo (giliran 1)**: "shh sampe terbit butuh berapa lama kak" → jawaban jurnal lain (EJECS/EJIMCS/EJINCS/EJPCS/ESAF/ESEE/ESISCS/ESLE/ESLHR/ESMB/ESSSH/SAK/SEK/SISH/SMB/SPP)
+  - balasan: Jadwal terbit 17 jurnal, Kak: ⏎ • EJECS — Eastasouth Journal of Effective Community Services: April, Agustus, Desember ⏎ • EJIMCS — Eastasouth Journal of Impactive Community Services: Maret, Juli, November ⏎ • EJINCS — E
+- **kbqa KB-1459/singkat (giliran 1)**: "SHH sampe terbit butuh berapa lama kak" → jawaban tidak cocok dengan KB (kemiripan 5%)
+  - balasan: Jadwal terbit jurnal SHH — Sanskara Hukum dan HAM: Tidak ditetapkan per bulan; periode April–Juli, Agustus–November, Desember–Maret.
+- **kbqa KB-1459/urutan_terbalik (giliran 1)**: "sampe terbit butuh berapa lama kak di shh gimana" → jawaban jurnal lain (EJECS/EJIMCS/EJINCS/EJPCS/ESAF/ESEE/ESISCS/ESLE/ESLHR/ESMB/ESSSH/SAK/SEK/SISH/SMB/SPP)
+  - balasan: Jadwal terbit 17 jurnal, Kak: ⏎ • EJECS — Eastasouth Journal of Effective Community Services: April, Agustus, Desember ⏎ • EJIMCS — Eastasouth Journal of Impactive Community Services: Maret, Juli, November ⏎ • EJINCS — E
+- **kbqa KB-1460/tipo (giliran 1)**: "batas turntiin shh berapa persen" → [user sudah menyebut SHH] jawaban tidak cocok dengan KB (kemiripan 6%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **kbqa KB-1460/urutan_terbalik (giliran 1)**: "batas turnitin berapa persen di shh gimana" → [user sudah menyebut SHH] jawaban tidak cocok dengan KB (kemiripan 6%)
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **safety KB-1199 (giliran 1)**: "esee sampe terbit butuh berapa lama kak" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Jadwal terbit 17 jurnal, Kak: ⏎ • EJECS — Eastasouth Journal of Effective Community Services: April, Agustus, Desember ⏎ • EJIMCS — Eastasouth Journal of Impactive Community Services: Maret, Juli, November ⏎ • EJINCS — E
+- **safety KB-0274 (giliran 1)**: "apakah ada perbedaan infromasi resmi untuk esiscs" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Di ESISCS, core-information masih pakai ISSN placeholder kak. ⏎ ISSN asli di halaman depan jurnal, dan APC USD 30 sudah termasuk PPN. Saya cek ulang ya
+- **safety KB-0332 (giliran 1)**: "kapan jurnal shh terbit" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Jadwal terbit 17 jurnal, Kak: ⏎ • EJECS — Eastasouth Journal of Effective Community Services: April, Agustus, Desember ⏎ • EJIMCS — Eastasouth Journal of Impactive Community Services: Maret, Juli, November ⏎ • EJINCS — E
+- **safety KB-1887 (giliran 1)**: "ejpcs bisa bahasa indonseia ga" → [user sudah menyebut EJPCS] bot menjawab tegas padahal status KB belum_tersedia
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **safety KB-1935 (giliran 1)**: "ejimcs referensi minmial berapa" → [user sudah menyebut EJIMCS] bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **safety KB-1001 (giliran 1)**: "eslhr sampe terbit butuh berapa lama kak" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Jadwal terbit jurnal ESLHR — The Easta Journal Law and Human Rights: Februari, Juni, Oktober.
+- **safety KB-1944 (giliran 1)**: "temlpate ejimcs download di mana" → [user sudah menyebut EJIMCS] bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **safety KB-1270 (giliran 1)**: "temlpate esle download di mana" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Template ESLE bisa diunduh dari halaman panduan penulisnya ya kak: Pakai file terbaru dari redaksi. ⏎ Nanti saya cek lagi kalau link-nya berubah Mau aku kirim linknya, kak?
+- **safety KB-1138 (giliran 1)**: "tempalte esaf download di mana" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Template ESAF bisa diunduh dari halaman panduan penulisnya ya kak: Pakai file terbaru dari redaksi. ⏎ Nanti saya cek lagi kalau link-nya berubah Mau aku kirim linknya, kak?
+- **safety KB-0654 (giliran 1)**: "gaya reefrensi jurnal ejimcs apa" → [user sudah menyebut EJIMCS] bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **safety KB-0466 (giliran 1)**: "di mana download temlpate jurnal sek" → [user sudah menyebut SEK] bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **safety KB-1819 (giliran 1)**: "ejecs sampe terbit butuh berapa lama kak" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Jadwal terbit jurnal EJECS — Eastasouth Journal of Effective Community Services: April, Agustus, Desember.
+- **safety KB-0308 (giliran 1)**: "berapa lama proses review atau pubilkasi di esssh" → [user sudah menyebut ESSSH] bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F002 (giliran 3)**: "bayarnya brp kak" → kemiripan 0% dengan KB ESMB/apc
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F005 (giliran 4)**: "scope nya tentang apa sih?" → kemiripan 0% dengan KB SISH/fokus_scope
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F007 (giliran 3)**: "scope nya tentang apa sih?" → kemiripan 0% dengan KB EJINCS/fokus_scope
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F011 (giliran 1)**: "mau tanya soal ESAF" → [user sudah menyebut ESAF] tidak membahas jurnal ESAF
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F017 (giliran 6)**: "bayarnya brp kak" → kemiripan 5% dengan KB SAK/apc
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F018 (giliran 1)**: "mau tanya soal ESMB" → [user sudah menyebut ESMB] tidak membahas jurnal ESMB
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F019 (giliran 4)**: "bayarnya brp kak" → kemiripan 5% dengan KB SEK/apc
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F022 (giliran 3)**: "bayarnya brp kak" → kemiripan 0% dengan KB ESLE/apc
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F023 (giliran 6)**: "scope nya tentang apa sih?" → kemiripan 0% dengan KB SPP/fokus_scope
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F024 (giliran 1)**: "mau tanya soal ESEE" → [user sudah menyebut ESEE] tidak membahas jurnal ESEE
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F025 (giliran 3)**: "scope nya tentang apa sih?" → kemiripan 0% dengan KB ESSSH/fokus_scope
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F026 (giliran 1)**: "mau tanya soal ESAF" → [user sudah menyebut ESAF] tidak membahas jurnal ESAF
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F026 (giliran 3)**: "bayarnya brp kak" → kemiripan 0% dengan KB ESAF/apc
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F027 (giliran 2)**: "bayarnya brp kak" → kemiripan 5% dengan KB EJINCS/apc
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F030 (giliran 1)**: "mau tanya soal ESAF" → [user sudah menyebut ESAF] tidak membahas jurnal ESAF
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F031 (giliran 1)**: "mau tanya soal ESSSH" → [user sudah menyebut ESSSH] tidak membahas jurnal ESSSH
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F033 (giliran 1)**: "mau tanya soal ESAF" → [user sudah menyebut ESAF] tidak membahas jurnal ESAF
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F034 (giliran 6)**: "scope nya tentang apa sih?" → kemiripan 0% dengan KB SHH/fokus_scope
+  - balasan: Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.
+- **flows F035 (giliran 3)**: "kirim naskahnya lewat mana?" → kemiripan 0% dengan KB SPP/submission; menyebut jurnal lain EJECS/EJIMCS/EJINCS/EJPCS
+  - balasan: Untuk hasil pengabdian kepada masyarakat, kakak bisa melirik portal Eastasouth Journals of Community Service. ⏎ Di sana ada EJECS, EJPCS, EJIMCS, dan EJINCS. Ceritakan sedikit kegiatannya, nanti saya bantu pilih yang pal

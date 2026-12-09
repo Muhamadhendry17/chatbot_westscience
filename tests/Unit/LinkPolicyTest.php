@@ -23,7 +23,12 @@ class LinkPolicyTest extends TestCase
             'gimana pastikannya',
             'implementasi K-means clistering untuk pengelompokan data pelanggan berbasis web',
             'jurnal mana yang cocok untuk artikel manajemen',
+            'model discovery learning untuk hasil belajar siswa kelas 5, masuk jurnal mana?',
+            'jurnal apa yang paling pas untuk topik ini',
+            'aku bingung mau publish di mana',
+            'jurnal mana yang cocok untuk topik penelitian saya',
             'harga seblak',
+            'apakah ada template dan berapa jumlah halamannya',
         ] as $message) {
             $this->assertFalse(LinkPolicy::isRequest($message), $message);
         }
@@ -66,5 +71,17 @@ class LinkPolicyTest extends TestCase
         $clean = LinkPolicy::stripUrls($text, 'UJI');
 
         $this->assertSame('Jurnal Uji adalah jurnal ilmiah.', $clean);
+    }
+
+    public function test_strips_full_domains_without_leaving_broken_fragments(): void
+    {
+        $text = 'Boleh cek halaman ini ya: https://sj.eastasouth-institute.com/index.php/sak/about/submissions. Saya cek dulu juga.';
+
+        $clean = LinkPolicy::stripUrls($text, 'SAK');
+
+        $this->assertStringNotContainsString('http', $clean);
+        $this->assertStringNotContainsString('eastasouth-institute.com', $clean);
+        $this->assertStringNotContainsString('Bahasa.eastasouth', $clean);
+        $this->assertStringNotContainsString('  ', $clean);
     }
 }

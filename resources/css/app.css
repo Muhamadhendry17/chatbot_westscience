@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.month-pill {
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.month-pill:hover,
+.month-pill[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--text);
+}
+.month-pill[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(203, 60, 255, .16); }
+
+.mp-popover {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 40;
+    width: 264px;
+    max-width: calc(100vw - 32px);
+    padding: 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 20px 50px rgba(1, 5, 17, .45);
+}
+.mp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.mp-year {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+.mp-nav {
+    display: inline-flex;
+    height: 28px;
+    width: 28px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: var(--muted);
+    transition: background-color .15s ease, color .15s ease;
+}
+.mp-nav:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.mp-nav:disabled { opacity: .35; cursor: not-allowed; }
+.mp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+.mp-month {
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.mp-month:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.mp-month.is-active {
+    border-color: rgba(203, 60, 255, .45);
+    background: rgba(203, 60, 255, .16);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+.mp-month:disabled { opacity: .3; cursor: not-allowed; }
+.mp-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+.mp-foot button {
+    border: 0;
+    background: transparent;
+    color: var(--accent-text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.mp-foot button.is-muted { color: var(--muted); }
+.mp-foot button:hover { text-decoration: underline; }

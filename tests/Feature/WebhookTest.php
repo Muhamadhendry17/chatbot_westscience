@@ -4,9 +4,15 @@ namespace Tests\Feature;
 
 use App\Models\Conversation;
 use App\Models\KnowledgeBase;
+use App\Models\Message;
 use App\Models\Setting;
+use App\Models\User;
+use App\Services\Chatbot\ChatbotService;
+use App\Services\Chatbot\ConversationFlow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class WebhookTest extends TestCase
@@ -43,6 +49,9 @@ class WebhookTest extends TestCase
             'answer' => 'Silakan submit melalui website jurnal.',
             'link' => 'https://example.com/submit',
             'category' => 'submission',
+            'journal_code' => 'ALL',
+            'journal_name' => 'Eastasouth Institute',
+            'knowledge_scope' => 'east_sanskara',
             'is_active' => true,
         ]);
     }
@@ -103,6 +112,34 @@ class WebhookTest extends TestCase
         $this->assertSame('lid:243756573937805', $conversation->phone);
         $this->assertSame('Kontak WhatsApp', $conversation->displayName());
         $this->assertSame('Nomor tidak tersedia (disamarkan WhatsApp)', $conversation->displayPhone());
+    }
+
+    public function test_resolved_lid_is_merged_into_an_existing_phone_conversation(): void
+    {
+        $lid = '243756573937805@lid';
+        $phone = '6281234567890';
+
+        $existing = Conversation::create(['phone' => $phone, 'name' => 'Budi']);
+        $existing->messages()->create(['direction' => 'in', 'sender' => 'customer', 'body' => 'pesan lama']);
+
+        $this->postJson($this->url(), $this->waha('lid-3', 'cara kirim naskah', $lid))->assertOk();
+
+        $placeholder = Conversation::where('phone', 'lid:243756573937805')->firstOrFail();
+
+        Cache::forget('waha:lid-phone:'.sha1($lid));
+        $this->lidPhoneNumber = $phone;
+
+        $this->postJson($this->url(), $this->waha('lid-4', 'cara kirim naskah lagi', $lid))->assertOk();
+
+        $this->assertDatabaseCount('conversations', 1);
+        $this->assertDatabaseHas('conversations', [
+            'id' => $existing->id,
+            'phone' => $phone,
+            'chat_id' => $lid,
+        ]);
+        $this->assertDatabaseMissing('conversations', ['id' => $placeholder->id]);
+        $this->assertDatabaseHas('messages', ['conversation_id' => $existing->id, 'external_id' => 'lid-3']);
+        $this->assertDatabaseHas('messages', ['conversation_id' => $existing->id, 'external_id' => 'lid-4']);
     }
 
     public function test_does_not_append_link_for_a_plain_question(): void
@@ -293,7 +330,7 @@ class WebhookTest extends TestCase
             ->map(fn ($pair) => (string) $pair[0]['text'])
             ->values();
 
-        $reply = $replies->last();
+        $reply = $replies->implode(' ');
 
         $this->assertStringContainsString('ESMB', $reply);
         $this->assertStringContainsString('Januari, Mei, September', $reply);
@@ -390,9 +427,9 @@ class WebhookTest extends TestCase
             ->map(fn ($pair) => (string) $pair[0]['text'])
             ->values();
 
-        $reply = $replies->last();
+        $reply = $replies->implode("\n");
 
-        $this->assertStringContainsString('Jadwal terbit 2 jurnal Eastasouth', $reply);
+        $this->assertStringContainsString('Jadwal terbit 2 jurnal', $reply);
         $this->assertStringContainsString('ESMB', $reply);
         $this->assertStringContainsString('Januari, Mei, September', $reply);
         $this->assertStringContainsString('ESLHR', $reply);
@@ -474,10 +511,12 @@ class WebhookTest extends TestCase
             ->map(fn ($pair) => (string) $pair[0]['text'])
             ->values();
 
-        $this->assertStringContainsString('Februari', $replies->last());
-        $this->assertStringContainsString('ESLHR', $replies->last());
-        $this->assertStringNotContainsString('ESMB', $replies->last());
-        $this->assertStringNotContainsString('http', $replies->last());
+        $reply = $replies->implode("\n");
+
+        $this->assertStringContainsString('Februari', $reply);
+        $this->assertStringContainsString('ESLHR', $reply);
+        $this->assertStringNotContainsString('ESMB', $reply);
+        $this->assertStringNotContainsString('http', $reply);
     }
 
     public function test_shows_typing_before_bot_reply_and_clears_it_afterward(): void
@@ -518,8 +557,29 @@ class WebhookTest extends TestCase
         $this->assertDatabaseHas('fallback_questions', ['message' => 'qwerty zxcvbn']);
     }
 
+    public function test_third_fallback_within_the_window_offers_the_journal_list(): void
+    {
+        $this->postJson($this->url(), $this->waha('m1', 'qwerty zxcvbn'))->assertOk();
+        $this->postJson($this->url(), $this->waha('m2', 'asdfgh jklmn'))->assertOk();
+        $this->postJson($this->url(), $this->waha('m3', 'poiuyt lkjhg'))->assertOk();
+
+        $replies = Http::recorded()
+            ->filter(fn ($pair) => str_contains($pair[0]->url(), '/api/sendText'))
+            ->map(fn ($pair) => (string) $pair[0]['text'])
+            ->values();
+
+        $last = $replies->last();
+
+        $this->assertStringContainsString('daftar jurnal', $last);
+        $this->assertStringContainsString('Eastasouth Institute', $last);
+        $this->assertStringContainsString('Sanskara Journals', $last);
+        $this->assertStringContainsString('WestScience Press', $last);
+    }
+
     public function test_numeric_reply_to_fallback_is_answered_from_knowledge_base(): void
     {
+        KnowledgeBase::where('title', 'Cara Submit Artikel')->delete();
+
         KnowledgeBase::create([
             'title' => 'Cara Submit Artikel (Umum)',
             'question' => 'Bagaimana cara submit artikel ke Eastasouth?',
@@ -602,7 +662,7 @@ class WebhookTest extends TestCase
         $reply = Http::recorded()
             ->filter(fn ($pair) => str_contains($pair[0]->url(), '/api/sendText'))
             ->map(fn ($pair) => (string) $pair[0]['text'])
-            ->last();
+            ->implode("\n");
 
         $this->assertStringContainsString('ESLHR', $reply);
         $this->assertStringContainsString('ESMB', $reply);
@@ -634,7 +694,7 @@ class WebhookTest extends TestCase
         $reply = Http::recorded()
             ->filter(fn ($pair) => str_contains($pair[0]->url(), '/api/sendText'))
             ->map(fn ($pair) => (string) $pair[0]['text'])
-            ->last();
+            ->implode("\n");
 
         $this->assertStringContainsString('satu bulan', $reply);
         $this->assertStringContainsString('jurnal-jurnal Eastasouth', $reply);
@@ -704,7 +764,7 @@ class WebhookTest extends TestCase
             ->values();
 
         $this->assertStringNotContainsString('MENU FALLBACK UJI', $replies->last());
-        $this->assertMatchesRegularExpression('/di luar topik|belum bisa bantu|bukan ranah saya/u', $replies->last());
+        $this->assertMatchesRegularExpression('/di luar topik|belum bisa bantu|bukan bidangku/u', $replies->last());
         $this->assertDatabaseHas('messages', [
             'direction' => 'in',
             'body' => 'berapa harga seblak',
@@ -736,10 +796,26 @@ class WebhookTest extends TestCase
             ->map(fn ($pair) => (string) $pair[0]['text'])
             ->values();
 
-        $this->assertStringContainsString('Selamat datang di Eastasouth Institute', $replies[1]);
-        $this->assertStringContainsString('Silakan tanya soal jurnal Eastasouth', $replies[2]);
-        $this->assertStringNotContainsString('EJINCS adalah jurnal pengabdian', $replies[1]);
+        $this->assertStringContainsString('Selamat datang di Eastasouth Institute', $replies[2]);
+        $this->assertStringContainsString('Silakan tanya soal jurnal Eastasouth', $replies[3]);
+        $this->assertStringContainsString('Sanskara Journals', $replies[3]);
+        $this->assertStringContainsString('WestScience Press', $replies[3]);
         $this->assertStringNotContainsString('EJINCS adalah jurnal pengabdian', $replies[2]);
+        $this->assertStringNotContainsString('EJINCS adalah jurnal pengabdian', $replies[3]);
+    }
+
+    public function test_bare_kak_opener_gets_the_time_based_greeting(): void
+    {
+        $this->postJson($this->url(), $this->waha('bare-kak', 'kak'))->assertOk();
+
+        $replies = Http::recorded()
+            ->filter(fn ($pair) => str_contains($pair[0]->url(), '/api/sendText'))
+            ->map(fn ($pair) => (string) $pair[0]['text'])
+            ->values();
+
+        $this->assertStringContainsString('Hi Researcher!', $replies[0]);
+        $this->assertStringContainsString('Eastasouth Institute', implode(' ', $replies->all()));
+        $this->assertStringNotContainsString('Silakan tanya soal jurnal', implode(' ', $replies->all()));
     }
 
     public function test_inactive_knowledge_base_is_never_used(): void
@@ -759,6 +835,112 @@ class WebhookTest extends TestCase
 
         Http::assertSentCount(3);
         $this->assertDatabaseCount('messages', 2);
+    }
+
+    public function test_duplicate_webhook_retries_an_incoming_message_left_unprocessed(): void
+    {
+        $conversation = Conversation::create(['phone' => '6281234567890']);
+        $conversation->messages()->create([
+            'direction' => 'in',
+            'sender' => 'customer',
+            'body' => 'cara kirim naskah',
+            'external_id' => 'pending-retry',
+        ]);
+
+        $this->postJson($this->url(), $this->waha('pending-retry', 'cara kirim naskah'))->assertOk()
+            ->assertJson(['duplicate' => true]);
+
+        $this->assertDatabaseCount('messages', 2);
+        $incoming = Message::where('external_id', 'pending-retry')->firstOrFail();
+        $this->assertNotNull($incoming->processed_at);
+        $this->assertTrue($incoming->is_answered);
+        $this->assertDatabaseHas('messages', ['direction' => 'out', 'status' => 'sent']);
+    }
+
+    public function test_identical_messages_without_external_ids_are_both_processed(): void
+    {
+        $payload = $this->waha('same-text', 'cara kirim naskah');
+        unset($payload['payload']['id']);
+
+        $this->postJson($this->url(), $payload)->assertOk();
+        $this->postJson($this->url(), $payload)->assertOk();
+
+        $this->assertDatabaseCount('messages', 4);
+        $this->assertSame(2, Message::where('direction', 'in')->count());
+        $this->assertSame(2, Message::where('direction', 'out')->count());
+    }
+
+    public function test_failed_bot_reply_is_unanswered_and_can_be_retried(): void
+    {
+        Setting::set('waha_url', 'http://down.test');
+
+        $this->postJson($this->url(), $this->waha('failed-send', 'cara kirim naskah'))->assertOk();
+
+        $incoming = Message::where('direction', 'in')->firstOrFail();
+        $outgoing = Message::where('direction', 'out')->firstOrFail();
+
+        $this->assertFalse($incoming->is_answered);
+        $this->assertSame($incoming->id, $outgoing->reply_to_message_id);
+        $this->assertSame('failed', $outgoing->status);
+
+        Setting::set('waha_url', 'http://waha.test');
+        $retried = app(ChatbotService::class)->retryFailedMessage($outgoing);
+
+        $this->assertSame('sent', $retried->status);
+        $this->assertTrue($incoming->fresh()->is_answered);
+        $this->assertDatabaseCount('messages', 2);
+    }
+
+    public function test_admin_can_retry_a_failed_bot_message_from_the_conversation_view(): void
+    {
+        Setting::set('waha_url', 'http://down.test');
+        $this->postJson($this->url(), $this->waha('admin-retry', 'cara kirim naskah'))->assertOk();
+
+        $conversation = Conversation::firstOrFail();
+        $outgoing = Message::where('direction', 'out')->firstOrFail();
+        Setting::set('waha_url', 'http://waha.test');
+
+        Livewire::actingAs(User::create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'test-password',
+        ]))
+            ->test(\App\Livewire\Conversations::class)
+            ->set('selectedId', $conversation->id)
+            ->call('retryFailedMessage', $outgoing->id)
+            ->assertHasNoErrors()
+            ->assertSee('Pesan berhasil dikirim ulang.');
+
+        $this->assertSame('sent', $outgoing->fresh()->status);
+    }
+
+    public function test_failed_replies_with_multiple_parts_stay_unanswered_until_all_parts_send(): void
+    {
+        Setting::set('waha_url', 'http://down.test');
+        KnowledgeBase::create([
+            'title' => 'Multi-part answer',
+            'question' => 'How do I send a two-part test manuscript?',
+            'keywords' => 'kirim naskah uji dua bagian khusus',
+            'answer' => "Bagian pertama menjelaskan cara menyiapkan dokumen dan memeriksa semua syarat pengiriman naskah sebelum membuka portal submission. Bagian kedua menjelaskan langkah mengunggah berkas serta memantau status artikel setelah proses pengiriman selesai.",
+            'category' => 'submission',
+            'journal_code' => 'ALL',
+            'is_active' => true,
+        ]);
+
+        $this->postJson($this->url(), $this->waha('multipart', 'kirim naskah uji dua bagian khusus'))->assertOk();
+
+        $incoming = Message::where('direction', 'in')->firstOrFail();
+        $failedReplies = Message::where('direction', 'out')->where('status', 'failed')->get();
+
+        $this->assertCount(2, $failedReplies);
+        $this->assertFalse($incoming->fresh()->is_answered);
+
+        Setting::set('waha_url', 'http://waha.test');
+        app(ChatbotService::class)->retryFailedMessage($failedReplies->first());
+        $this->assertFalse($incoming->fresh()->is_answered);
+
+        app(ChatbotService::class)->retryFailedMessage($failedReplies->last());
+        $this->assertTrue($incoming->fresh()->is_answered);
     }
 
     public function test_no_reply_when_admin_has_taken_over(): void
@@ -833,6 +1015,16 @@ class WebhookTest extends TestCase
         Http::assertSent(fn ($r) => str_contains($r->url(), 'api.fonnte.com/send')
             && str_contains($r['message'], 'Selamat datang di Eastasouth Institute')
             && ! str_contains($r['message'], '1. Jurnal dan portal'));
+
+        $replies = Http::recorded()
+            ->filter(fn ($pair) => str_contains($pair[0]->url(), 'api.fonnte.com/send'))
+            ->map(fn ($pair) => $pair[0]['message'])
+            ->values();
+
+        $this->assertCount(3, $replies);
+        $this->assertSame('Waalaikumsalam, kak.', $replies[0]);
+        $this->assertSame(ConversationFlow::timeBasedGreeting(), $replies[1]);
+        $this->assertStringContainsString('Selamat datang di Eastasouth Institute', $replies[2]);
     }
 
     public function test_menu_keyword_gets_help_without_numbered_options(): void

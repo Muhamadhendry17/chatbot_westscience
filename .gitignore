@@ -31,3 +31,5 @@ Homestead.yaml
 Thumbs.db
 
 /exports
+/.opencode
+/storage/eval_baseline_log.txt

@@ -49,6 +49,36 @@ class KnowledgeMatcherTest extends TestCase
         $this->assertNull((new KnowledgeMatcher)->find('cara kirim naskah', []));
     }
 
+    public function test_decide_reports_ambiguous_price_matches(): void
+    {
+        $entries = [
+            (object) [
+                'id' => 1,
+                'journal_code' => 'ALL',
+                'category' => 'apc',
+                'title' => 'Biaya JAKWS',
+                'question' => 'Berapa biaya publikasi jurnal JAKWS?',
+                'keywords' => 'biaya',
+            ],
+            (object) [
+                'id' => 2,
+                'journal_code' => 'ALL',
+                'category' => 'apc',
+                'title' => 'Biaya JEKWS',
+                'question' => 'Berapa biaya publikasi jurnal JEKWS?',
+                'keywords' => 'biaya',
+            ],
+        ];
+
+        $decision = (new KnowledgeMatcher)->decide(
+            (new KnowledgeMatcher)->rank('berapa biaya publikasi?', $entries),
+        );
+
+        $this->assertNull($decision->entry);
+        $this->assertTrue($decision->ambiguous);
+        $this->assertNotNull($decision->runnerUp);
+    }
+
     public function test_journal_code_alone_does_not_match_arbitrary_questions(): void
     {
         $entries = [

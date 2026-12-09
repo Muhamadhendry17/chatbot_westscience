@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.app')]
@@ -19,6 +20,16 @@ class Dashboard extends Component
 {
     private const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
+    #[Url(as: 'bulan')]
+    public string $period = '';
+
+    public function mount(): void
+    {
+        if (! preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $this->period)) {
+            $this->period = now()->format('Y-m');
+        }
+    }
+
     public function refreshConnection(): void
     {
         Cache::forget('gateway.status');
@@ -26,6 +37,10 @@ class Dashboard extends Component
 
     public function render()
     {
+        $periodStart = Carbon::createFromFormat('Y-m-d', $this->period.'-01')->startOfMonth();
+        $periodEnd = (clone $periodStart)->endOfMonth();
+        $periodLabel = self::MONTHS[(int) $periodStart->format('n') - 1].' '.$periodStart->format('Y');
+
         $incoming = Message::where('direction', 'in');
 
         $totalIn = (clone $incoming)->count();
@@ -57,13 +72,11 @@ class Dashboard extends Component
             'portals' => $this->institutionBreakdown($kbTotal),
             'series' => $this->messageSeries(),
             'topContacts' => $this->topContacts(),
-            'recentConversations' => $this->recentConversations(),
+            'recentConversations' => $this->recentConversations($periodStart, $periodEnd),
+            'periodLabel' => $periodLabel,
         ]);
     }
 
-    /**
-     * Distribusi Knowledge Base aktif berdasarkan lembaga.
-     */
     private function institutionBreakdown(int $total): array
     {
         $counts = [
@@ -136,9 +149,6 @@ class Dashboard extends Component
         return $items;
     }
 
-    /**
-     * Tren pesan: harian (14 hari) bila data masih rapat, selain itu bulanan (12 bulan).
-     */
     private function messageSeries(): array
     {
         $first = Message::min('created_at');
@@ -202,9 +212,6 @@ class Dashboard extends Component
         ];
     }
 
-    /**
-     * Kontak dengan volume pesan terbanyak.
-     */
     private function topContacts(): array
     {
         $rows = Conversation::query()
@@ -223,21 +230,20 @@ class Dashboard extends Component
         ])->all();
     }
 
-    /**
-     * Percakapan terbaru untuk tabel ringkasan.
-     */
-    private function recentConversations(): array
+    private function recentConversations(Carbon $start, Carbon $end): array
     {
         $rows = Conversation::query()
-            ->withCount('messages')
+            ->withCount(['messages' => fn ($query) => $query->whereBetween('created_at', [$start, $end])])
             ->addSelect(['unanswered_count' => Message::query()
                 ->selectRaw('count(*)')
                 ->whereColumn('messages.conversation_id', 'conversations.id')
                 ->where('direction', 'in')
+                ->whereBetween('created_at', [$start, $end])
                 ->where(function ($query) {
                     $query->where('is_answered', false)->orWhereNull('is_answered');
                 }),
             ])
+            ->whereBetween('last_message_at', [$start, $end])
             ->orderByDesc('last_message_at')
             ->limit(6)
             ->get();

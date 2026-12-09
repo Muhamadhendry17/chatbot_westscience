@@ -5,7 +5,10 @@ namespace App\Services\Chatbot;
 final class ConversationFlow
 {
     private const WELCOME_EAST = 'Selamat datang di Eastasouth Institute. Terima kasih telah menghubungi kami. Silakan beri tahu apa yang bisa kami bantu.';
+
     private const WELCOME_WEST = 'Terima kasih telah menghubungi Admin WestScience Press. Silakan beri tahu apa yang bisa kami bantu.';
+
+    private const WELCOME_GENERAL = 'Terima kasih sudah menghubungi kami. Kami membantu terkait jurnal Eastasouth Institute dan Sanskara maupun WestScience Press. Silakan beri tahu penerbit yang ingin ditanyakan.';
 
     public static function isGreeting(string $message): bool
     {
@@ -18,13 +21,13 @@ final class ConversationFlow
         return self::matches($text, [
             '/^(?:as+alamu?\s*alaikum|as+alamualaikum(?:\s+warahmatullahi\s+wabarakatuh)?|as+alamualaikum\s+wr\s+wb|salam)(?:\s+(?:kak|min|semuanya))?$/',
             '/^(?:waalaikumsalam|waalaikumsalam warahmatullahi wabarakatuh|waalaikumsalam wr wb)(?:\s+(?:kak|min))?$/',
-            '/^(?:h+a+l+o+|h+a+i+|h+e+y+|h+e+l+o+|halo|hai|hi|hey|hello|helo|selamat datang|p+|min|admin)(?:\s+(?:kak|min|semuanya))?$/',
+            '/^(?:h+a+l+o+|h+a+i+|h+e+y+|h+e+l+o+|halo|hai|hi|hey|hello|helo|selamat datang|p+|kak|kakak|min|admin)(?:\s+(?:kak|min|semuanya))?$/',
             '/^(?:selamat\s+)?(?:p+a+g+i+|s+i+a+n+g+|s+o+r+e+|m+a+l+a+m+)(?:\s+(?:semua|semuanya|kak|min|admin))?$/',
             '/^(?:good morning|good afternoon|good evening)$/',
         ]) || self::isGreetingWithFiller($text);
     }
 
-    public static function greetingReply(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): ?string
+    public static function greetingReply(string $message, ?string $scope = InstitutionRouter::EAST_SANSKARA): ?string
     {
         $parts = self::greetingReplyParts($message, $scope);
 
@@ -34,7 +37,7 @@ final class ConversationFlow
     /**
      * @return array<int, string>
      */
-    public static function greetingReplyParts(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): array
+    public static function greetingReplyParts(string $message, ?string $scope = InstitutionRouter::EAST_SANSKARA): array
     {
         if (! self::isGreeting($message)) {
             return [];
@@ -44,15 +47,17 @@ final class ConversationFlow
         $salam = (bool) preg_match('/^(?:as+alamualaikum|waalaikumsalam)/', $text);
 
         $greeting = self::timeBasedGreeting();
+        $welcome = match ($scope) {
+            InstitutionRouter::WESTSCIENCE => self::WELCOME_WEST,
+            InstitutionRouter::EAST_SANSKARA => self::WELCOME_EAST,
+            default => self::WELCOME_GENERAL,
+        };
 
         if ($salam) {
-            $greeting = "Waalaikumsalam, kak.\n\n".$greeting;
+            return ['Waalaikumsalam, kak.', $greeting, $welcome];
         }
 
-        return [
-            $greeting,
-            $scope === InstitutionRouter::WESTSCIENCE ? self::WELCOME_WEST : self::WELCOME_EAST,
-        ];
+        return [$greeting, $welcome];
     }
 
     public static function timeBasedGreeting(): string
@@ -67,13 +72,9 @@ final class ConversationFlow
         };
     }
 
-    public static function repeatGreetingReply(string $scope = InstitutionRouter::EAST_SANSKARA): string
+    public static function repeatGreetingReply(): string
     {
-        $institution = $scope === InstitutionRouter::WESTSCIENCE
-            ? 'WestScience'
-            : 'Eastasouth';
-
-        return "Iyaa kak, aku masih di sini kok. Tulis aja pertanyaannya soal jurnal {$institution}, nanti aku bantu.";
+        return 'Iyaa kak, aku di sini. Mau tanya jurnal WestScience Press, Eastasouth Institute, atau Sanskara Journals?';
     }
 
     public static function repeatMenuReply(): string
@@ -81,49 +82,98 @@ final class ConversationFlow
         return 'Pilihannya sudah aku kirim di atas, kak. Tinggal tulis pertanyaannya.';
     }
 
-    public static function repeatFallbackReply(?string $seed = null, string $scope = InstitutionRouter::EAST_SANSKARA): string
+    public static function repeatFallbackReply(?string $seed = null, ?string $scope = InstitutionRouter::EAST_SANSKARA): string
     {
+        if ($scope === null) {
+            $replies = [
+                'Aku belum menangkap maksudnya, kak. Pertanyaannya tentang Eastasouth Institute, Sanskara Journals, atau WestScience Press?',
+                'Hmm, belum bisa aku pastiin nih, kak. Sebut aja nama jurnalnya, dari Eastasouth Institute, Sanskara Journals, atau WestScience Press.',
+                'Maaf kak, jawabannya belum ketemu. Coba tulis nama jurnal atau penerbitnya ya: Eastasouth Institute, Sanskara Journals, atau WestScience Press.',
+            ];
+
+            return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
+        }
+
         if ($scope === InstitutionRouter::WESTSCIENCE) {
             $replies = [
-                'Aku belum nangkep maksudnya, kak. Boleh sebut nama atau kode jurnal WestScience-nya?',
-                'Hmm, belum bisa aku pastiin nih, kak. Coba tulis nama jurnal atau topik naskah WestScience.',
-                'Maaf kak, jawabannya belum ketemu. Kalau soal jurnal WestScience, sebut aja nama atau kode jurnalnya ya.',
+                'Aku belum nangkep maksudnya, kak. Kalau soal WestScience, sebut nama atau kode jurnalnya. Kalau soal Eastasouth atau Sanskara, sebut penerbitnya juga ya.',
+                'Hmm, belum bisa aku pastiin nih, kak. Coba tulis nama jurnal atau topik naskah WestScience, atau sebut kalau mau pindah ke Eastasouth/Sanskara.',
+                'Maaf kak, jawabannya belum ketemu. Aku pegang data Eastasouth Institute, Sanskara Journals, dan WestScience Press. Sebut aja nama atau kode jurnalnya.',
             ];
 
             return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
         }
 
         $replies = [
-            'Aku belum nangkep maksudnya, kak. Boleh sebut nama jurnal atau bidang artikelnya?',
-            'Hmm, belum bisa aku pastiin nih, kak. Coba tulis jurnal yang dituju atau topik naskahnya.',
-            'Maaf kak, jawabannya belum ketemu. Kalau soal jurnal, sebut aja nama jurnal atau bidangnya ya.',
+            'Aku belum nangkep maksudnya, kak. Kalau soal Eastasouth atau Sanskara, sebut nama jurnalnya. Kalau soal WestScience, sebut penerbitnya juga ya.',
+            'Hmm, belum bisa aku pastiin nih, kak. Coba tulis jurnal Eastasouth/Sanskara yang dituju, atau sebut kalau mau tanya WestScience.',
+            'Maaf kak, jawabannya belum ketemu. Aku pegang data Eastasouth Institute, Sanskara Journals, dan WestScience Press. Sebut aja nama atau kode jurnalnya.',
         ];
 
         return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
     }
 
-    public static function offTopicReply(?string $seed = null, string $scope = InstitutionRouter::EAST_SANSKARA): string
+    public static function fallbackReply(?string $configured = null, ?string $scope = null): string
     {
+        $configured = trim((string) $configured);
+
+        if ($configured !== '' && InstitutionRouter::mentionsAllPublishers($configured)) {
+            return $configured;
+        }
+
+        $guidance = match ($scope) {
+            InstitutionRouter::WESTSCIENCE => 'Kalau soal WestScience Press, sebut nama atau kode jurnalnya (mis. WSBM, JMWS, JAKWS). Kalau soal Eastasouth Institute atau Sanskara Journals, sebut penerbitnya juga ya.',
+            InstitutionRouter::EAST_SANSKARA => 'Kalau soal Eastasouth Institute atau Sanskara Journals, sebut nama jurnalnya. Kalau soal WestScience Press, sebut penerbitnya juga ya.',
+            default => 'Boleh sebut nama atau kode jurnalnya? Aku bantu jurnal '.InstitutionRouter::publisherListLabel().'.',
+        };
+
+        return $configured === ''
+            ? 'Aku belum menemukan jawaban yang pas, Kak. '.$guidance
+            : $configured."\n\n".$guidance;
+    }
+
+    public static function journalFallbackReply(string $code): string
+    {
+        return "Untuk jurnal {$code}, aku belum menangkap pertanyaan spesifiknya, kak. Mau tanya jadwal terbit, biaya/APC, cara submit, atau info lain?";
+    }
+
+    public static function fallbackEscalationReply(): string
+    {
+        return 'Kayaknya pertanyaannya belum nyambung, kak. Coba ketik "daftar jurnal" aja, nanti aku tanya mau lihat jurnal penerbit mana: Eastasouth Institute, Sanskara Journals, atau WestScience Press.';
+    }
+
+    public static function offTopicReply(?string $seed = null, ?string $scope = InstitutionRouter::EAST_SANSKARA): string
+    {
+        if ($scope === null) {
+            $replies = [
+                'Itu di luar topik jurnal, kak. Aku bisa bantu soal Eastasouth Institute, Sanskara Journals, atau WestScience Press.',
+                'Untuk hal itu aku belum bisa bantu, kak. Fokusku informasi jurnal dari Eastasouth Institute, Sanskara Journals, dan WestScience Press.',
+                'Wah, itu bukan bidangku, kak. Kalau soal jurnal Eastasouth, Sanskara, atau WestScience, tanya aja.',
+            ];
+
+            return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
+        }
+
         if ($scope === InstitutionRouter::WESTSCIENCE) {
             $replies = [
-                'Itu di luar topik jurnal, kak. Aku bisa bantu soal WestScience: memilih jurnal, jadwal terbit, biaya, atau cara submit.',
-                'Untuk hal itu aku belum bisa bantu, kak. Fokusku soal jurnal WestScience. Mau tanya jurnal yang cocok buat artikelnya?',
-                'Wah, itu bukan bidangku, kak. Tapi kalau soal jurnal WestScience, tanya aja.',
+                'Itu di luar topik jurnal, kak. Aku bisa bantu soal WestScience: memilih jurnal, jadwal terbit, biaya, atau cara submit. Kalau soal Eastasouth atau Sanskara, tanya aja juga.',
+                'Untuk hal itu aku belum bisa bantu, kak. Fokusku soal jurnal WestScience, tapi aku juga pegang data Eastasouth Institute dan Sanskara Journals.',
+                'Wah, itu bukan bidangku, kak. Tapi kalau soal WestScience, Eastasouth, atau Sanskara, tanya aja.',
             ];
 
             return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
         }
 
         $replies = [
-            'Itu di luar topik jurnal, kak. Aku bisa bantu soal jurnal Eastasouth: milih jurnal, biaya publikasi, atau cara submit.',
-            'Untuk hal itu aku belum bisa bantu, kak. Fokusku jurnal Eastasouth. Mau tanya jurnal yang cocok buat artikelnya?',
-            'Wah, itu bukan bidangku, kak. Tapi kalau soal jurnal Eastasouth, tanya aja.',
+            'Itu di luar topik jurnal, kak. Aku bisa bantu soal Eastasouth dan Sanskara: milih jurnal, biaya publikasi, atau cara submit. Kalau soal WestScience, tanya aja juga.',
+            'Untuk hal itu aku belum bisa bantu karena fokusku jurnal Eastasouth dan Sanskara, tapi aku juga pegang data WestScience Press.',
+            'Wah, itu bukan bidangku, kak. Tapi kalau soal Eastasouth, Sanskara, atau WestScience, tanya aja.',
         ];
 
         return $replies[abs(crc32((string) ($seed ?? random_int(1, PHP_INT_MAX)))) % count($replies)];
     }
 
-    public static function mediaReply(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): ?string
+    public static function mediaReply(string $message, ?string $scope = InstitutionRouter::EAST_SANSKARA): ?string
     {
         if (! preg_match('/^\[media:([a-z]+)\]$/u', trim($message), $match)) {
             return null;
@@ -142,7 +192,7 @@ final class ConversationFlow
             default => 'pesan itu',
         };
 
-        $institution = $scope === InstitutionRouter::WESTSCIENCE ? 'WestScience' : 'Eastasouth';
+        $institution = InstitutionRouter::publisherListLabel();
 
         return "Maaf kak, aku belum bisa membaca {$label}, ketik pertanyaannya aja ya. Nanti aku bantu soal jurnal {$institution}.";
     }
@@ -193,18 +243,22 @@ final class ConversationFlow
         return $text;
     }
 
-    public static function closingReply(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): ?string
+    public static function closingReply(string $message, ?string $scope = InstitutionRouter::EAST_SANSKARA): ?string
     {
         $text = self::normalize($message);
 
         if (self::matches($text, [
             '/^(?:wassalamualaikum|wassalamualaikum wr wb|wassalamu alaikum)(?: wr wb)?$/',
         ])) {
-            $institution = $scope === InstitutionRouter::WESTSCIENCE
-                ? 'WestScience Press'
-                : 'Eastasouth Institute';
+            $institution = match ($scope) {
+                InstitutionRouter::WESTSCIENCE => 'WestScience Press',
+                InstitutionRouter::EAST_SANSKARA => 'Eastasouth Institute',
+                default => null,
+            };
 
-            return "Waalaikumsalam, kak. Makasih udah mampir ke {$institution} ya!";
+            return $institution === null
+                ? 'Waalaikumsalam, kak. Makasih udah mampir ya!'
+                : "Waalaikumsalam, kak. Makasih udah mampir ke {$institution} ya!";
         }
 
         if (self::matches($text, [
@@ -224,9 +278,13 @@ final class ConversationFlow
         return null;
     }
 
-    public static function promptReply(string $message, string $scope = InstitutionRouter::EAST_SANSKARA): ?string
+    public static function promptReply(string $message, ?string $scope = InstitutionRouter::EAST_SANSKARA): ?string
     {
         $text = self::normalize($message);
+
+        if (self::isGreeting($message)) {
+            return null;
+        }
 
         if (! self::matches($text, [
             '/^(?:(?:kak|kakak|min|admin|permisi|pak|bu)\s+)?(?:(?:saya|aku|sy)\s+)?(?:mau|ingin|pengen|pingin|nak|hendak)\s+(?:tanya|nanya|bertanya)(?:\s+(?:sesuatu|sedikit|dulu|dong|kak|min|ya|nih|deh|sih))*$/',
@@ -237,9 +295,15 @@ final class ConversationFlow
             return null;
         }
 
-        $institution = $scope === InstitutionRouter::WESTSCIENCE ? 'WestScience' : 'Eastasouth';
+        if ($scope === null) {
+            return 'Silakan tanya soal jurnal, kak. Sebutkan dulu penerbitnya—Eastasouth Institute dan Sanskara atau WestScience Press—supaya jawabannya tepat.';
+        }
 
-        return "Silakan tanya soal jurnal {$institution}, kak. Aku bantu.";
+        $publishers = $scope === InstitutionRouter::WESTSCIENCE
+            ? 'WestScience Press, Eastasouth Institute, atau Sanskara Journals'
+            : 'Eastasouth Institute, Sanskara Journals, atau WestScience Press';
+
+        return "Silakan tanya soal jurnal {$publishers}, kak. Aku bantu.";
     }
 
     public static function helpRequestReply(string $message): ?string
@@ -259,7 +323,22 @@ final class ConversationFlow
 
     public static function clarifyReply(): string
     {
-        return 'Boleh sebut nama jurnalnya, kak? Biar jawabannya lebih pas.';
+        return 'Boleh sebut nama atau kode jurnalnya, kak? Jurnalnya dari '.InstitutionRouter::publisherListLabel().'.';
+    }
+
+    public static function publisherChoiceReply(): string
+    {
+        return 'Supaya jawabannya tidak tertukar, kakak ingin tanya tentang '.InstitutionRouter::publisherListLabel('atau').'? Sebutkan penerbit atau nama/kode jurnalnya ya.';
+    }
+
+    public static function publisherListChoiceReply(): string
+    {
+        return 'Pilih penerbit dulu, Kak: WestScience Press, Eastasouth Institute, Sanskara Journals, atau semua?';
+    }
+
+    public static function submissionStepsReply(): string
+    {
+        return 'Alurnya: buka situs jurnalnya, daftar atau login sebagai author, pilih New Submission, lalu unggah naskah sesuai template. Cek Author Guidelines dulu sebelum kirim ya.';
     }
 
     public static function journalChoiceReply(): array
@@ -268,6 +347,23 @@ final class ConversationFlow
             'Biar nggak salah pilih, ceritakan sedikit tentang artikelnya, kak.',
             'Bidang dan judulnya tentang apa? Aku bantu carikan jurnal yang cocok.',
         ];
+    }
+
+    public static function publisherFieldQuestionReply(): string
+    {
+        return 'Bidang keilmuan atau topik artikelnya tentang apa, Kak? Kalau sudah ada judul, boleh dikirim juga ya.';
+    }
+
+    public static function articleTitleQuestionReply(): string
+    {
+        return 'Bidang itu masih luas, Kak. Ada judul atau topik khusus? Kirim, ya, biar aku pilihkan jurnal yang sesuai.';
+    }
+
+    public static function unmatchedTitleReply(): string
+    {
+        return 'Judulnya sudah aku catat ya, kak. Dari judul itu belum kelihatan jurnal yang paling pas. '
+            .'Bidangnya apa? Misalnya manajemen, akuntansi, pendidikan, teknik, atau kesehatan. '
+            .'Nanti aku cek kesesuaiannya.';
     }
 
     private static function isGreetingWithFiller(string $text): bool

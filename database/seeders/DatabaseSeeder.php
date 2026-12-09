@@ -12,10 +12,17 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@example.com')],
-            ['name' => env('ADMIN_NAME', 'Admin'), 'password' => env('ADMIN_PASSWORD', 'ganti-password-ini')],
-        );
+        $adminEmail = env('ADMIN_EMAIL', 'admin@example.com');
+        $adminPassword = env('ADMIN_PASSWORD');
+
+        if (filled($adminPassword)) {
+            User::updateOrCreate(
+                ['email' => $adminEmail],
+                ['name' => env('ADMIN_NAME', 'Admin'), 'password' => $adminPassword],
+            );
+        } elseif ($this->command !== null) {
+            $this->command->warn('Akun admin tidak dibuat oleh seeder. Atur ADMIN_PASSWORD atau jalankan php artisan chatbot:create-admin '.$adminEmail);
+        }
 
         Setting::webhookSecret();
 

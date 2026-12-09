@@ -29,22 +29,17 @@ final class LinkPolicy
             return true;
         }
 
-        if (preg_match('/\b(?:pedoman|panduan|guideline|template|arsip|editorial)\b/u', $text)) {
+        if (preg_match('/\b(?:pedoman|panduan|guideline|template|arsip|editorial)\b/u', $text)
+            && ! preg_match('/\b(?:apakah|apa|berapa|jumlah|halaman|batas|syarat|ketentuan)\b/u', $text)) {
             return true;
         }
 
-        if (preg_match('/\b(?:di mana|dimana|dmn)\b/u', $text)) {
-            return true;
+        if (preg_match('/\b(?:jurnal|bidang|topik)\s+(?:apa|mana|yang mana)\b/u', $text)) {
+            return false;
         }
 
         $tokens = TextNormalizer::tokens($message);
 
-        if (in_array('mana', $tokens, true)
-            && ! preg_match('/\b(?:cocok|pilih|bagus|terbaik|relevan)\b/u', $text)) {
-            return true;
-        }
-
-        // "web" alone is ambiguous: an article title can contain "berbasis web".
         if (in_array('web', $tokens, true)) {
             return count($tokens) <= 4 && ! self::looksLikeTitle($text);
         }
@@ -65,7 +60,7 @@ final class LinkPolicy
     public static function offersLink(string $botReply): bool
     {
         return (bool) preg_match(
-            '/(?:mau saya (?:kirim|bagikan) link|kalau perlu link|bilang aja[^.!?]{0,20}link|kirim linknya)/iu',
+            '/(?:mau (?:saya|aku) (?:kirim|bagikan) link|kalau perlu link|bilang aja[^.!?]{0,20}link|kirim linknya)/iu',
             $botReply,
         );
     }
@@ -104,9 +99,9 @@ final class LinkPolicy
     public static function offer(?string $seed = null): string
     {
         $offers = [
-            'Mau saya kirim linknya, Kak?',
+            'Mau aku kirim linknya, kak?',
             'Kalau perlu linknya, bilang aja ya.',
-            'Mau saya bagikan link halamannya?',
+            'Mau aku bagikan link halamannya?',
         ];
 
         return $offers[abs(crc32((string) ($seed ?? 'link'))) % count($offers)];
@@ -171,7 +166,7 @@ final class LinkPolicy
             $text = preg_replace($pattern, $replacement, $text) ?? $text;
         }
 
-        $text = preg_replace('~https?://[^\s.,;:!?)]+~iu', '', $text) ?? $text;
+        $text = preg_replace('~https?://\S+~iu', '', $text) ?? $text;
 
         $text = preg_replace('/\b(?:di|pada|melalui|lewat|dari|ke)\s*([.,;!?])/iu', '$1', $text) ?? $text;
         $text = preg_replace('/\b(?:Buka|Kunjungi|Akses|Lihat)\s*([.,;!?])/iu', '$1', $text) ?? $text;

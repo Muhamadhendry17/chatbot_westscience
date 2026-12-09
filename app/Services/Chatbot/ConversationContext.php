@@ -16,6 +16,16 @@ final class ConversationContext
         $messages = $this->withinTtl($history)->sortByDesc('id');
 
         foreach ($messages as $message) {
+            if ($message->direction === 'in') {
+                $matches = $this->journalMatches((string) $message->body, $journals);
+
+                if ($matches !== []) {
+                    return $matches[0];
+                }
+
+                continue;
+            }
+
             $entry = $message->relationLoaded('knowledgeBase') ? $message->getRelation('knowledgeBase') : null;
 
             if ($entry && $entry->journal_code && $entry->journal_code !== 'ALL') {
@@ -23,32 +33,47 @@ final class ConversationContext
             }
         }
 
+        $replies = [];
+
         foreach ($messages as $message) {
-            $text = TextNormalizer::normalize((string) $message->body);
-            $tokens = TextNormalizer::tokens((string) $message->body);
-            $matches = [];
-
-            foreach ($journals as $journal) {
-                $code = TextNormalizer::normalize((string) $journal->journal_code);
-                $name = TextNormalizer::normalize((string) $journal->journal_name);
-
-                if (in_array($code, $tokens, true) || ($name !== '' && str_contains($text, $name))) {
-                    $matches[] = $journal->journal_code;
-                }
+            if ($message->direction === 'in') {
+                continue;
             }
 
-            if ($message->direction === 'in' && $matches !== []) {
-                return $matches[0];
-            }
+            $key = $message->reply_to_message_id !== null ? 'r'.$message->reply_to_message_id : 'm'.$message->id;
+            $replies[$key] = ($replies[$key] ?? '').' '.(string) $message->body;
+        }
 
-            // A bot message that mentions exactly one journal is a safe context
-            // for short replies such as "indo kak" after a recommendation.
-            if ($message->direction !== 'in' && count($matches) === 1) {
+        foreach ($replies as $reply) {
+            $matches = $this->journalMatches($reply, $journals);
+
+            if (count($matches) === 1) {
                 return $matches[0];
             }
         }
 
         return null;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function journalMatches(string $body, Collection $journals): array
+    {
+        $text = TextNormalizer::normalize($body);
+        $tokens = TextNormalizer::tokens($body);
+        $matches = [];
+
+        foreach ($journals as $journal) {
+            $code = TextNormalizer::normalize((string) $journal->journal_code);
+            $name = TextNormalizer::normalize((string) $journal->journal_name);
+
+            if (in_array($code, $tokens, true) || ($name !== '' && str_contains($text, $name))) {
+                $matches[] = $journal->journal_code;
+            }
+        }
+
+        return $matches;
     }
 
     public function lastEntry(iterable $history): ?KnowledgeBase
@@ -71,11 +96,6 @@ final class ConversationContext
         return $entry?->category;
     }
 
-    /**
-     * Detect whether the latest bot reply offered, or just summarised, the
-     * complete journal directory. A short "coba sebutkan" afterwards should
-     * expand that answer instead of falling back to a generic reply.
-     */
     public function lastBotOfferedJournalList(iterable $history): bool
     {
         $lastOutbound = $this->withinTtl($history)

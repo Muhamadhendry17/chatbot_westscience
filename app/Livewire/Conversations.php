@@ -4,10 +4,12 @@ namespace App\Livewire;
 
 use App\Models\Conversation;
 use App\Models\KnowledgeBase;
+use App\Models\Message;
 use App\Models\Setting;
 use App\Services\Chatbot\AiResolver;
-use App\Services\Chatbot\InstitutionRouter;
 use App\Services\Chatbot\ChatbotService;
+use App\Services\Chatbot\ConversationFlow;
+use App\Services\Chatbot\InstitutionRouter;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -20,16 +22,12 @@ class Conversations extends Component
     #[Url(as: 'c')]
     public ?int $selectedId = null;
 
+    #[Url(as: 'q')]
     public string $search = '';
 
     public string $reply = '';
 
     public ?string $suggestion = null;
-
-    public function mount(): void
-    {
-        $this->search = trim((string) request('q', ''));
-    }
 
     public function select(int $id): void
     {
@@ -62,10 +60,17 @@ class Conversations extends Component
             return;
         }
 
-        $scope = app(InstitutionRouter::class)->detect(
+        $scope = app(InstitutionRouter::class)->resolveFromKnowledgeBase(
             (string) $latestIncoming->body,
-            $conversation->knowledge_scope,
+            $conversation->knowledge_scope_confirmed ? $conversation->knowledge_scope : null,
         );
+
+        if ($scope === null) {
+            $this->addError('reply', ConversationFlow::publisherChoiceReply());
+
+            return;
+        }
+
         $entries = KnowledgeBase::active()
             ->where(function ($q) use ($scope) {
                 $q->where('knowledge_scope', $scope)->orWhereNull('knowledge_scope');
@@ -109,6 +114,27 @@ class Conversations extends Component
         if ($message->status === 'failed') {
             $this->addError('reply', 'Saran gagal dikirim: '.$message->error);
         }
+    }
+
+    public function retryFailedMessage(int $id, ChatbotService $chatbot): void
+    {
+        $conversation = Conversation::findOrFail($this->selectedId);
+        $message = $conversation->messages()
+            ->whereKey($id)
+            ->where('direction', 'out')
+            ->where('sender', 'bot')
+            ->where('status', 'failed')
+            ->firstOrFail();
+
+        $message = $chatbot->retryFailedMessage($message);
+
+        if ($message->status === 'failed') {
+            $this->addError('reply', 'Pesan gagal dikirim ulang: '.$message->error);
+
+            return;
+        }
+
+        session()->flash('retry-status', 'Pesan berhasil dikirim ulang.');
     }
 
     public function back(): void

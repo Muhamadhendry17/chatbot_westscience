@@ -54,6 +54,12 @@
                     <p class="field-hint">Makin tinggi makin ketat. Disarankan 60.</p>
                     @error('threshold') <p class="mt-1 text-xs" style="color:var(--danger-text)">{{ $message }}</p> @enderror
                 </div>
+                <div>
+                    <label class="field-label">Kurs USD ke IDR (Rp)</label>
+                    <input type="number" wire:model="usdToIdrRate" min="1" class="input">
+                    <p class="field-hint">Dipakai untuk estimasi harga USD. Contoh: 18000.</p>
+                    @error('usdToIdrRate') <p class="mt-1 text-xs" style="color:var(--danger-text)">{{ $message }}</p> @enderror
+                </div>
             </div>
         </div>
     </section>

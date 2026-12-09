@@ -12,7 +12,9 @@ final class KnowledgeBaseImporter
 {
     private const JOURNAL_CODE_BY_NAME = [
         'jakws' => 'JAKWS',
+        'jurnal akuntansi dan keuangan west science' => 'JAKWS',
         'jekws' => 'JEKWS',
+        'jurnal ekonomi dan kewirausahaan west science' => 'JEKWS',
         'jurnal multidisiplin west science' => 'JMWS',
         'jmws' => 'JMWS',
         'west science interdisciplinary studies' => 'WSIS',
@@ -53,8 +55,8 @@ final class KnowledgeBaseImporter
     ];
 
     private const JOURNAL_NAME_BY_CODE = [
-        'JAKWS' => 'JAKWS',
-        'JEKWS' => 'JEKWS',
+        'JAKWS' => 'Jurnal Akuntansi dan Keuangan West Science',
+        'JEKWS' => 'Jurnal Ekonomi dan Kewirausahaan West Science',
         'JMWS' => 'Jurnal Multidisiplin West Science',
         'WSIS' => 'West Science Interdisciplinary Studies',
         'WSSHS' => 'West Science Social and Humanities Studies',
@@ -92,6 +94,7 @@ final class KnowledgeBaseImporter
         'biaya_pembayaran' => 'kapan bayar, pembayaran apc, cara bayar',
         'biaya_submission' => 'biaya submit, gratis submit, biaya pengiriman naskah',
         'sinta' => 'akreditasi, sinta, peringkat jurnal',
+        'status_jurnal' => 'level jurnal, jurnal nasional, jurnal internasional, status nasional, status internasional, indeks sinta, akreditasi',
         'bahasa' => 'bahasa naskah, bahasa artikel',
         'submission' => 'cara submit, kirim artikel, unggah naskah, pengiriman naskah',
         'akun_ojs' => 'akun ojs, daftar akun, login ojs',
@@ -203,16 +206,12 @@ final class KnowledgeBaseImporter
         string $journal,
         string $code,
         string $portal,
+        string $publisher,
     ): string {
-        $value = mb_strtolower(trim($scope.' '.$institution.' '.$organization.' '.$journal.' '.$portal), 'UTF-8');
+        $value = mb_strtolower(trim($scope.' '.$institution.' '.$organization.' '.$journal.' '.$portal.' '.$publisher), 'UTF-8');
 
         if (str_contains($value, 'west science')
-            || str_contains($value, 'westscience')
-            || in_array(mb_strtoupper(trim($code), 'UTF-8'), [
-                'JAKWS', 'JEKWS', 'JMWS', 'WSIS', 'WSSHS', 'WSJEE', 'WSBM',
-                'WSEE', 'WSAF', 'WSIST', 'WSA', 'SDI', 'JHHWS',
-                'JPWS', 'JPDWS', 'JPKWS', 'JGWS', 'WSISS', 'WSLHR', 'WSNT', 'JBMWS',
-            ], true)) {
+            || str_contains($value, 'westscience')) {
             return InstitutionRouter::WESTSCIENCE;
         }
 
@@ -248,10 +247,17 @@ final class KnowledgeBaseImporter
             throw new RuntimeException('CSV tidak memiliki baris header.');
         }
 
-        return array_map(
+        $header = array_map(
             fn ($name) => strtolower(trim(str_replace("\xEF\xBB\xBF", '', (string) $name))),
             $header,
         );
+        $missing = array_diff(['question', 'answer'], $header);
+
+        if ($missing !== []) {
+            throw new InvalidArgumentException('CSV wajib memiliki kolom: '.implode(', ', $missing));
+        }
+
+        return $header;
     }
 
     private function combine(array $header, array $line): array
@@ -297,6 +303,7 @@ final class KnowledgeBaseImporter
                 $journal,
                 $code,
                 $cell('portal'),
+                $cell('publisher'),
             ),
             'publisher' => $cell('publisher'),
             'category' => $category,

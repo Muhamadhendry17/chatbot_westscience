@@ -4,7 +4,7 @@
         <p class="text-sm muted">Pantau pesan masuk dan balas pelanggan secara manual.</p>
     </div>
 
-    <div class="grid h-[calc(100dvh-11rem)] min-h-[520px] gap-4 lg:grid-cols-[21rem_1fr]" wire:poll.10s>
+    <div class="grid h-[calc(100dvh-11rem)] min-h-[520px] gap-4 lg:grid-cols-[21rem_1fr]">
         {{-- Daftar percakapan --}}
         <div class="{{ $selected ? 'hidden lg:flex' : 'flex' }} min-h-0 flex-col overflow-hidden card">
             <div class="border-b p-3" style="border-color: var(--border)">
@@ -20,7 +20,7 @@
                 <span class="badge badge-neutral">{{ $conversations->count() }}</span>
             </div>
 
-            <ul class="flex-1 divide-y overflow-y-auto" style="border-color: var(--border)">
+            <ul class="flex-1 divide-y overflow-y-auto" style="border-color: var(--border)" @if (! $selected) wire:poll.15s @endif>
                 @forelse ($conversations as $c)
                     <li wire:key="c-{{ $c->id }}">
                         <button wire:click="select({{ $c->id }})" class="conv-item {{ $selected?->id === $c->id ? 'active' : '' }}">
@@ -95,7 +95,23 @@
                     </div>
                 @endif
 
-                <div class="chat-scroll flex-1 space-y-3 overflow-y-auto p-4" x-data x-init="$el.scrollTop = $el.scrollHeight">
+                <div class="chat-scroll flex-1 space-y-3 overflow-y-auto p-4"
+                     wire:key="chat-scroll-{{ $selected->id }}"
+                     wire:poll.5s
+                     x-data="{
+                         observer: null,
+                         stick: true,
+                         init() {
+                             this.scrollDown();
+                             this.$el.addEventListener('scroll', () => {
+                                 this.stick = this.$el.scrollHeight - this.$el.scrollTop - this.$el.clientHeight < 80;
+                             }, { passive: true });
+                             this.observer = new MutationObserver(() => { if (this.stick) this.scrollDown(); });
+                             this.observer.observe(this.$el, { childList: true, subtree: true });
+                         },
+                         destroy() { this.observer?.disconnect(); },
+                         scrollDown() { this.$el.scrollTop = this.$el.scrollHeight; }
+                     }">
                     @foreach ($messages as $m)
                         <div class="flex {{ $m->isIncoming() ? 'justify-start' : 'justify-end' }}" wire:key="m-{{ $m->id }}">
                             <div class="bubble {{ $m->isIncoming() ? 'bubble-in' : ($m->sender === 'bot' ? 'bubble-bot' : 'bubble-admin') }}">
@@ -110,7 +126,16 @@
                                     @endif
                                     @if ($m->sender === 'admin') <span style="color:var(--info-text)">Admin</span> @endif
                                     @if ($m->isIncoming() && $m->is_answered === false) <span style="color:var(--warn-text)">Tidak terjawab</span> @endif
-                                    @if ($m->status === 'failed') <span style="color:var(--danger-text)" title="{{ $m->error }}">Gagal terkirim</span> @endif
+                                    @if ($m->status === 'failed')
+                                        <span style="color:var(--danger-text)" title="{{ $m->error }}">Gagal terkirim</span>
+                                        @if ($m->sender === 'bot')
+                                            <button type="button" wire:click="retryFailedMessage({{ $m->id }})" wire:loading.attr="disabled"
+                                                    wire:target="retryFailedMessage({{ $m->id }})" class="font-medium"
+                                                    style="color:var(--accent-text)">
+                                                Coba kirim lagi
+                                            </button>
+                                        @endif
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -119,6 +144,9 @@
 
                 <form wire:submit="send" class="p-3" style="border-top: 1px solid var(--border)">
                     @error('reply') <p class="mb-2 text-xs" style="color:var(--danger-text)">{{ $message }}</p> @enderror
+                    @if (session()->has('retry-status'))
+                        <p class="mb-2 text-xs" style="color:var(--ok-text)">{{ session('retry-status') }}</p>
+                    @endif
                     @if ($suggestion)
                         <div class="mb-3 rounded-md p-3" style="background: rgba(203,60,255,.10); border: 1px solid rgba(203,60,255,.26)">
                             <div class="mb-2 flex items-center justify-between gap-2">
@@ -136,7 +164,7 @@
                         </div>
                     @endif
                     <div class="flex gap-2">
-                        <textarea wire:model="reply" rows="2" placeholder="Tulis balasan sebagai admin…"
+                        <textarea wire:model.live.debounce.600ms="reply" rows="2" placeholder="Tulis balasan sebagai admin…"
                                   @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); $wire.send() }"
                                   class="textarea" style="resize:none"></textarea>
                         <div class="flex shrink-0 flex-col gap-2">

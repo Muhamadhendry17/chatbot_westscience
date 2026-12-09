@@ -11,12 +11,19 @@ final class Humanizer
     ];
 
     private const REWRITES = [
+        ['~^Keempat jurnal pengabdian \(([^)]+)\) berada di portal ([^.]+?) dan scope-nya sama: (.+?); ([A-Z0-9]+) menekankan pengabdian melalui inovasi\.~u', 'Keempat jurnal pengabdian ini ($1) ada di portal $2. Cakupannya sama: $3. Bedanya, $4 lebih menonjolkan pengabdian lewat inovasi.'],
+        ['~Perbedaannya ada di jadwal terbit dan APC\.~u', 'Untuk jadwal terbit dan APC, ini rinciannya:'],
+        ['~Menurut data (?:saya|kami)(?: yang ada)?:\s*~iu', ''],
+        ['~Biaya dan jadwal bisa berubah, jadi verifikasi lagi di halaman jurnal sebelum membayar\.~u', 'Biaya dan jadwal bisa berubah, jadi cek lagi di halaman jurnal sebelum bayar.'],
+        ['~Bahasa naskah belum tertulis tegas, jadi saya konfirmasi ke pengelola\.~u', 'Untuk bahasa naskahnya, aku belum bisa memastikan, jadi sebaiknya tanyakan langsung ke pengelola jurnal.'],
+        ['~Yang dilihat adalah topik atau variabel utama naskah, bukan objek atau lokasi penelitiannya\.~u', 'Yang jadi patokan itu topik atau variabel utamanya, bukan objek atau lokasi penelitiannya.'],
         ['~^Biaya publikasi \(APC\) ([A-Z0-9]+) menurut [^\n:]{0,90}:\s*(Rp\s?[\d.,]+|USD\s?[\d.,]+)\.\s*Besaran dapat berubah.*$~su', 'Biaya publikasi (APC) $1: $2.'],
         ['~^(e-ISSN) ([A-Z0-9-]+) yang tercantum dalam sumber resmi:\s*~u', '$1 $2: '],
         ['~^(p-ISSN) ([A-Z0-9-]+) menurut halaman resmi jurnal:\s*~u', '$1 $2: '],
         ['~^Pengumuman di (?:situs|halaman) resmi ([A-Z0-9]+) menyebut akreditasi (SINTA\s?\d+)\.\s*Ini merujuk.*$~su', '$1 sudah terakreditasi $2.'],
         ['~^Bidang (.+?) termasuk area yang berhubungan dengan fokus dan scope ([A-Z0-9]+) \(([^)]+)\)\.\s*Tetap periksa.*$~su', 'Bidang $1 masuk ke fokus dan scope $2 ($3).'],
         ['~^Artikel yang berpotensi sesuai dengan ([A-Z0-9]+) adalah artikel ilmiah atau penelitian sesuai fokus jurnal yang substansinya mencakup (.+?)\.\s*Kesesuaian akhir.*$~su', 'Artikel yang cocok untuk $1 adalah artikel ilmiah atau penelitian yang membahas $2.'],
+        ['~^Artikel yang berpotensi sesuai dengan ([A-Z0-9]+) adalah artikel pengabdian kepada masyarakat yang substansinya mencakup (?:[Pp]engabdian kepada masyarakat pada )?(.+?)\.\s*Kesesuaian akhir.*$~su', 'Artikel yang cocok untuk $1: artikel pengabdian ke masyarakat. Cakupannya $2.'],
         ['~^([A-Z0-9]+) menggunakan proses peer review double-blind; penulis dan reviewer tidak saling mengetahui identitas sebagaimana dijelaskan pada kebijakan review jurnal\.$~u', '$1 memakai double-blind peer review, jadi penulis dan reviewer tidak saling tahu identitasnya.'],
         ['~^Kebijakan editorial ([A-Z0-9]+) menjelaskan penilaian naskah oleh reviewer sebelum artikel dinyatakan diterima\. Jurnal menggunakan dua reviewer independen dan double-blind review, sesuai kebijakan editorial\.$~u', 'Setiap naskah $1 dinilai dua reviewer independen dengan double-blind review.'],
         ['~^Kebijakan editorial ([A-Z0-9]+) menjelaskan penilaian naskah oleh reviewer sebelum artikel dinyatakan diterima\. Detail metode dan jumlah reviewer mengikuti editorial policy jurnal\.$~u', 'Naskah $1 dinilai reviewer sebelum diputuskan diterima.'],
@@ -108,6 +115,9 @@ final class Humanizer
         '~^(?:Halo|Hai|Helo|Hello)[,!]?\s+~iu',
         '~^(?:Siap|Oke|Baik|Boleh|Tentu|Sip)(?:,)?\s*(?:kak|noted|siap)?[.!]?\s+~iu',
         '~^(?:Oke|Ok)\s+noted[.!]?\s+~iu',
+        '~^(?:[Kk]ak,?\s*)?[Ss]aya jawab ya[.!]?\s+~iu',
+        '~^[Ss]ebentar ya,?\s*kak,?\s*ini yang saya temukan[.!]?\s+~iu',
+        '~^[Ii]ni (?:yang saya temukan|infonya)(?: ya)?[.!]?\s+~iu',
     ];
 
     public static function cleanAnswer(string $text): string
@@ -149,6 +159,16 @@ final class Humanizer
             '/\bTerdapat\b/u' => 'Ada',
             '/\bterdapat\b/u' => 'ada',
             '/\bmemiliki\b/u' => 'punya',
+            '/\bmerupakan\b/u' => 'itu',
+            '/\bMerupakan\b/u' => 'Itu',
+            '/\bapabila\b/u' => 'kalau',
+            '/\bApabila\b/u' => 'Kalau',
+            '/\bnamun\b/u' => 'tapi',
+            '/\bNamun\b/u' => 'Tapi',
+            '/\bSaat ini\b/u' => 'Sekarang',
+            '/\bsaat ini\b/u' => 'sekarang',
+            '/\bDapat\b/u' => 'Bisa',
+            '/\bdapat\b/u' => 'bisa',
         ];
 
         foreach ($replacements as $pattern => $replacement) {
@@ -177,7 +197,7 @@ final class Humanizer
 
     private static function tidy(string $text): string
     {
-        $text = self::limitEmoji($text);
+        $text = self::stripEmoji($text);
         $text = preg_replace('/\(\s*\)/u', '', $text) ?? $text;
         $text = preg_replace('/\s+([,.;:!?])/u', '$1', $text) ?? $text;
         $text = preg_replace('/:\s*\./u', '.', $text) ?? $text;
@@ -189,16 +209,220 @@ final class Humanizer
         return trim($text);
     }
 
-    private static function limitEmoji(string $text): string
+    public static function stripEmoji(string $text): string
     {
-        $preserveApology = preg_match('/\bmaaf\b/iu', $text) === 1;
-
-        $text = preg_replace_callback(
-            '/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u',
-            fn (array $match): string => $preserveApology && $match[0] === '😔' ? $match[0] : '',
-            $text,
-        ) ?? $text;
+        $text = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]/u', '', $text) ?? $text;
 
         return preg_replace('/[\x{FE0E}\x{FE0F}\x{200D}\x{20E3}]/u', '', $text) ?? $text;
+    }
+
+    /** @return array<int, string> */
+    public static function parts(string $text, int $maxChars = 120, int $maxParts = 3): array
+    {
+        $text = trim($text);
+
+        if ($text === '') {
+            return [];
+        }
+
+        if ($numbered = self::numberedListParts($text)) {
+            return $numbered;
+        }
+
+        $languagePattern = '/(?:Boleh tahu )?[Bb]ahasa naskah(?:nya| kakak)?,? Indonesia atau Inggris\?/u';
+
+        if (preg_match($languagePattern, $text, $match, PREG_OFFSET_CAPTURE)) {
+            $position = $match[0][1];
+            $recommendation = trim(substr($text, 0, $position));
+            $question = trim(substr($text, $position));
+
+            if ($recommendation !== '' && $question !== '') {
+                return array_merge(
+                    self::sentenceChunks($recommendation, $maxChars, max(1, $maxParts - 1)),
+                    [$question],
+                );
+            }
+        }
+
+        $paragraphs = array_values(array_filter(
+            array_map('trim', preg_split('/\n{2,}/u', $text) ?: []),
+            fn (string $paragraph): bool => $paragraph !== '',
+        ));
+
+        if (count($paragraphs) > 1) {
+            return self::balancedChunks($paragraphs, "\n\n", min($maxParts, count($paragraphs)));
+        }
+
+        return self::sentenceChunks($text, $maxChars, $maxParts);
+    }
+
+    /**
+     * @return array<int, string>|null
+     */
+    private static function numberedListParts(string $text): ?array
+    {
+        if (! preg_match_all('/\((\d{1,2})\)\s*/u', $text, $matches, PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+
+        $markers = [];
+        foreach ($matches[0] as $index => $match) {
+            $markers[] = [
+                'number' => (int) $matches[1][$index][0],
+                'start' => $match[1],
+            ];
+        }
+
+        if (count($markers) < 2 || count($markers) > 8) {
+            return null;
+        }
+
+        $expected = 1;
+        foreach ($markers as $marker) {
+            if ($marker['number'] !== $expected) {
+                return null;
+            }
+
+            $expected++;
+        }
+
+        $prefix = trim(substr($text, 0, $markers[0]['start']));
+        $parts = [];
+
+        foreach ($markers as $index => $marker) {
+            $end = $markers[$index + 1]['start'] ?? strlen($text);
+            $content = trim(substr($text, $marker['start'], $end - $marker['start']));
+            $content = preg_replace('/^\(\d{1,2}\)\s*/u', '', $content) ?? $content;
+            $content = preg_replace('/[;,]\s*$/u', '.', $content) ?? $content;
+
+            if ($content !== '' && ! preg_match('/[.!?]$/u', $content)) {
+                $content .= '.';
+            }
+
+            $part = $marker['number'].'. '.$content;
+
+            if ($index === 0 && $prefix !== '') {
+                $part = $prefix."\n\n".$part;
+            }
+
+            if ($content !== '') {
+                $parts[] = $part;
+            }
+        }
+
+        return count($parts) >= 2 ? $parts : null;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function sentenceChunks(string $text, int $maxChars, int $maxParts): array
+    {
+        if (mb_strlen($text) <= $maxChars) {
+            return [$text];
+        }
+
+        $hasBlocks = str_contains($text, "\n\n");
+        $isList = self::looksLikeList($text);
+        $separator = $hasBlocks ? "\n\n" : ($isList ? "\n" : ' ');
+        $units = $hasBlocks
+            ? preg_split('/\n{2,}/u', $text)
+            : ($isList ? preg_split('/\n+/u', $text) : preg_split('/(?<=[.!?])\s+/u', $text));
+
+        $units = array_values(array_filter(
+            array_map('trim', $units ?: [$text]),
+            fn (string $unit): bool => $unit !== '',
+        ));
+
+        if (count($units) <= 1) {
+            return [$text];
+        }
+
+        if ($isList && count($units) <= 3 && mb_strlen($text) <= 300) {
+            return [$text];
+        }
+
+        $total = mb_strlen(implode($separator, $units));
+        $targetGroups = min(
+            $maxParts,
+            max(1, (int) ceil($total / max(1, $maxChars))),
+            count($units),
+        );
+
+        if ($targetGroups <= 1) {
+            return [implode($separator, $units)];
+        }
+
+        return self::balancedChunks($units, $separator, $targetGroups);
+    }
+
+    /**
+     * @param  array<int, string>  $units
+     * @return array<int, string>
+     */
+    private static function balancedChunks(array $units, string $separator, int $maxParts): array
+    {
+        $count = count($units);
+
+        if ($count <= 1 || $maxParts <= 1) {
+            return [implode($separator, $units)];
+        }
+
+        $maxParts = min($maxParts, $count);
+        $separatorLength = mb_strlen($separator);
+        $prefix = [0];
+        $running = 0;
+
+        foreach ($units as $index => $unit) {
+            $running += ($index === 0 ? 0 : $separatorLength) + mb_strlen($unit);
+            $prefix[] = $running;
+        }
+
+        $groupLength = function (int $start, int $end) use ($prefix, $separatorLength): int {
+            $length = $prefix[$end] - $prefix[$start];
+
+            return $start > 0 ? $length - $separatorLength : $length;
+        };
+
+        $infinity = PHP_INT_MAX;
+        $best = array_fill(0, $maxParts + 1, array_fill(0, $count + 1, $infinity));
+        $cut = array_fill(0, $maxParts + 1, array_fill(0, $count + 1, 0));
+
+        for ($end = 1; $end <= $count; $end++) {
+            $best[1][$end] = $groupLength(0, $end);
+        }
+
+        for ($parts = 2; $parts <= $maxParts; $parts++) {
+            for ($end = $parts; $end <= $count; $end++) {
+                for ($start = $parts - 1; $start < $end; $start++) {
+                    $candidate = max($best[$parts - 1][$start], $groupLength($start, $end));
+
+                    if ($candidate < $best[$parts][$end]) {
+                        $best[$parts][$end] = $candidate;
+                        $cut[$parts][$end] = $start;
+                    }
+                }
+            }
+        }
+
+        $groups = [];
+        $end = $count;
+
+        for ($parts = $maxParts; $parts >= 1; $parts--) {
+            $start = $cut[$parts][$end];
+            $groups[] = implode($separator, array_slice($units, $start, $end - $start));
+            $end = $start;
+        }
+
+        return array_reverse($groups);
+    }
+
+    private static function looksLikeList(string $text): bool
+    {
+        if (str_contains($text, "\n")) {
+            return true;
+        }
+
+        return (bool) preg_match('/^\s*(?:[•*\-\x{2022}]|\d+\.)\s/mu', $text);
     }
 }

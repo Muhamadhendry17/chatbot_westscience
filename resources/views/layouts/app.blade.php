@@ -42,7 +42,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    @vite('resources/css/app.css')
     <style>
         :root {
             --bg: #f1f5f9;
@@ -185,7 +185,6 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
         }
 
-        /* ---------- tooltip ---------- */
         [data-tip] { position: relative; }
         [data-tip]::after {
             content: attr(data-tip);
@@ -312,7 +311,6 @@
 
         .stat-dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
 
-        /* ---------- form controls ---------- */
         .field-label {
             display: block;
             margin-bottom: 6px;
@@ -334,7 +332,6 @@
             outline: none;
             transition: border-color .15s ease, box-shadow .15s ease;
         }
-        /* keep the theme border/background above the Tailwind forms plugin */
         input.input, textarea.textarea, select.select {
             border: 1px solid var(--input-border);
             background-color: var(--input-bg);
@@ -362,7 +359,6 @@
             background-position: right 11px center;
         }
 
-        /* ---------- buttons ---------- */
         .btn-ghost, .btn-soft, .btn-danger {
             display: inline-flex;
             align-items: center;
@@ -407,7 +403,6 @@
         .btn-icon:hover { background: var(--surface-2); color: var(--text); }
         .btn-icon.is-danger:hover { background: rgba(255, 90, 101, .14); color: var(--danger-text); }
 
-        /* ---------- switch ---------- */
         .switch { position: relative; display: inline-flex; height: 22px; width: 40px; flex: none; cursor: pointer; }
         .switch input { position: absolute; height: 1px; width: 1px; opacity: 0; }
         .switch-track {
@@ -436,7 +431,6 @@
         .switch input:checked + .switch-track::after { transform: translateX(18px); background: #fff; }
         .switch input:focus-visible + .switch-track { box-shadow: 0 0 0 3px rgba(203, 60, 255, .25); }
 
-        /* ---------- modal ---------- */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -458,7 +452,6 @@
             box-shadow: 0 24px 64px rgba(1, 5, 17, .45);
         }
 
-        /* ---------- chat ---------- */
         .chat-scroll { background: var(--surface-2); }
         .bubble {
             max-width: 78%;
@@ -500,7 +493,6 @@
             background: var(--accent);
         }
 
-        /* ---------- pagination ---------- */
         .pagination-bar {
             display: flex;
             flex-wrap: wrap;
@@ -530,7 +522,6 @@
         .pg-disabled { opacity: .4; cursor: default; }
         .pg-dots { display: inline-flex; min-width: 24px; justify-content: center; color: var(--muted-2); font-size: 12px; }
 
-        /* ---- adaptasi halaman lama (utility Tailwind terang) ke tema ---- */
         html.dark .bg-white { background: var(--surface) !important; }
         html.dark .bg-slate-50 { background: var(--surface-2) !important; }
         html.dark .bg-slate-100 { background: var(--surface-3) !important; }
@@ -578,7 +569,6 @@
         html.dark .text-amber-800 { color: #fcd34d !important; }
         html.dark .text-red-600 { color: #ff8a92 !important; }
 
-        /* aksi utama memakai aksen ungu agar konsisten dengan desain */
         html.dark .bg-emerald-600 {
             background-color: #cb3cff !important;
             background-image: linear-gradient(166.5deg, #cb3cff 19.855%, #7f25fb 68.339%) !important;
@@ -625,7 +615,7 @@
 
         <aside id="app-sidebar" class="sidebar fixed inset-y-0 left-0 z-40 flex w-[280px] -translate-x-full flex-col transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 xl:w-[300px]"
                :class="{ 'translate-x-0': open }">
-            <div class="flex h-[76px] items-center justify-between px-7">
+            <div class="flex h-[76px] items-center justify-between px-6">
                 <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center" aria-label="{{ config('app.name') }}">
                     @if (file_exists(public_path('images/westscience-press.png')))
                         <img src="{{ asset('images/westscience-press.png') }}?v={{ filemtime(public_path('images/westscience-press.png')) }}"
@@ -645,14 +635,16 @@
                 </button>
             </div>
 
-            <div class="px-7">
-                <form method="GET" action="{{ route('conversations') }}" class="sidebar-search">
-                    <svg class="h-4 w-4 shrink-0" style="color: var(--muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
-                    </svg>
-                    <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari percakapan..." autocomplete="off">
-                </form>
-            </div>
+            @if (! request()->routeIs('conversations'))
+                <div class="px-7">
+                    <form method="GET" action="{{ route('conversations') }}" class="sidebar-search">
+                        <svg class="h-4 w-4 shrink-0" style="color: var(--muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+                        </svg>
+                        <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari percakapan..." autocomplete="off">
+                    </form>
+                </div>
+            @endif
 
             <nav class="mt-7 flex-1 overflow-y-auto px-7 pb-4">
                 <div class="space-y-1">
@@ -681,7 +673,7 @@
             </nav>
 
             <div class="px-7 pb-6">
-                <a href="{{ route('settings') }}" class="flex items-center gap-3 rounded-lg px-1 py-1 transition hover:opacity-90">
+                <a href="{{ route('profile') }}" class="group flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-[var(--surface-2)]">
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-white"
                           style="background-image: linear-gradient(150deg, #cb3cff 10%, #7f25fb 90%)">
                         {{ strtoupper(mb_substr(auth()->user()->name ?? 'A', 0, 1)) }}
@@ -690,7 +682,7 @@
                         <span class="block truncate text-sm title">{{ auth()->user()->name ?? 'Admin' }}</span>
                         <span class="block truncate text-xs muted">{{ auth()->user()->email }}</span>
                     </span>
-                    <svg class="h-3 w-3 shrink-0" style="color: var(--muted-2)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+                    <svg class="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" style="color: var(--muted-2)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
                 </a>
 
                 <a href="{{ route('conversations') }}" class="btn-primary mt-5 w-full py-3 text-[15px]">

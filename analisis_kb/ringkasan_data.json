@@ -1,0 +1,520 @@
+{
+  "file": "C:\\laragon\\www\\wa-chatbot\\exports\\eastasouth_institute_chatbot_knowledge_base_v6 - eastasouth_institute_chatbot_knowledge_base_v6.csv.csv",
+  "jumlah_baris": 2625,
+  "jumlah_kolom": 14,
+  "kolom": [
+    "id",
+    "publisher",
+    "portal",
+    "journal_code",
+    "journal_name",
+    "bulan_terbit",
+    "category",
+    "question",
+    "answer",
+    "keywords",
+    "source_url",
+    "verified_on",
+    "verification_status",
+    "notes"
+  ],
+  "per_portal": {
+    "Eastasouth Institute": 853,
+    "Eastasouth Scientific Journals": 774,
+    "Sanskara Journals": 598,
+    "Eastasouth Journals of Community Service": 400
+  },
+  "per_journal_code": {
+    "ALL": 853,
+    "ESLHR": 109,
+    "ESMB": 110,
+    "ESAF": 110,
+    "ESEE": 110,
+    "ESLE": 111,
+    "ESISCS": 113,
+    "ESSSH": 111,
+    "SHH": 98,
+    "SMB": 100,
+    "SAK": 100,
+    "SEK": 100,
+    "SPP": 100,
+    "SISH": 100,
+    "EJECS": 100,
+    "EJPCS": 100,
+    "EJIMCS": 100,
+    "EJINCS": 100
+  },
+  "per_category": {
+    "routing_topik": 255,
+    "topik_scope": 137,
+    "routing_prodi": 92,
+    "submission": 52,
+    "apc": 52,
+    "kontak": 52,
+    "profil": 51,
+    "nama_jurnal": 51,
+    "link": 51,
+    "fokus_scope": 51,
+    "kesesuaian_naskah": 51,
+    "jenis_artikel": 51,
+    "frekuensi": 51,
+    "jumlah_terbit": 51,
+    "eissn": 51,
+    "pissn": 51,
+    "biaya_pembayaran": 51,
+    "biaya_submission": 51,
+    "sinta": 51,
+    "bahasa": 51,
+    "akun_ojs": 51,
+    "format_naskah": 51,
+    "referensi": 51,
+    "review": 51,
+    "lama_review": 51,
+    "similarity": 51,
+    "pedoman": 51,
+    "template": 51,
+    "open_access": 51,
+    "editorial": 51,
+    "arsip": 51,
+    "status_submission": 51,
+    "bulan_terbit": 51,
+    "glosarium": 32,
+    "routing_pembeda": 22,
+    "abstrak": 21,
+    "batas_naskah": 21,
+    "lisensi": 21,
+    "belum_tersedia": 21,
+    "routing_aturan": 18,
+    "catatan_verifikasi": 17,
+    "masa_berlaku": 17,
+    "pilih_bidang": 17,
+    "routing_bidang": 16,
+    "sapaan": 14,
+    "ringkasan_apc": 10,
+    "wa_media": 10,
+    "respon_pendek": 8,
+    "terima_kasih": 7,
+    "wa_ulang": 7,
+    "wa_menunggu": 7,
+    "wa_spam": 7,
+    "perkenalan": 6,
+    "mulai_tanya": 6,
+    "pamit": 6,
+    "klarifikasi": 6,
+    "pertanyaan_kurang_jelas": 6,
+    "alih_ke_editor": 6,
+    "fallback_umum": 6,
+    "ringkasan_sinta": 6,
+    "ringkasan_jadwal": 6,
+    "sapaan_pagi": 5,
+    "sapaan_siang": 5,
+    "sapaan_sore": 5,
+    "sapaan_malam": 5,
+    "sapaan_salam": 5,
+    "sapaan_inggris": 5,
+    "respon_paham": 5,
+    "penutup": 5,
+    "jam_layanan": 5,
+    "minta_jaminan": 5,
+    "tawar_apc": 5,
+    "diluar_topik_umum": 5,
+    "perbedaan_portal": 5,
+    "wa_link": 5,
+    "wa_hari_raya": 5,
+    "wa_curhat": 5,
+    "daftar_jurnal": 4,
+    "kategori_pengabdian": 4,
+    "biaya_internasional": 4,
+    "kemampuan": 4,
+    "pujian": 4,
+    "minta_maaf": 4,
+    "minta_pilihan_jurnal": 4,
+    "bahasa_chat": 4,
+    "urgent": 4,
+    "keluhan_lama": 4,
+    "keluhan_ditolak": 4,
+    "keluhan_revisi": 4,
+    "keluhan_umum": 4,
+    "diluar_topik": 4,
+    "tanya_jurnal_lain": 4,
+    "data_pribadi": 4,
+    "tanya_status_pribadi": 4,
+    "pemula": 4,
+    "mahasiswa": 4,
+    "lupa_akun": 4,
+    "akurasi_info": 4,
+    "ringkasan_bahasa": 4,
+    "wa_ai": 4,
+    "wa_gaya": 4,
+    "wa_ganti_topik": 4,
+    "wa_salah_jurnal": 4,
+    "wa_cek_ulang": 4,
+    "wa_terimakasih_banyak": 4,
+    "kabar": 3,
+    "semangat": 3,
+    "bahasa_santai": 3,
+    "bantu_tulis_email": 3,
+    "marah": 3,
+    "ragu_legit": 3,
+    "mahal": 3,
+    "konfirmasi_bayar": 3,
+    "naskah_bahasa": 3,
+    "sudah_submit": 3,
+    "plagiasi": 3,
+    "tidak_tahu": 3,
+    "wa_multi": 3,
+    "wa_penulis_banyak": 3,
+    "wa_deadline_edisi": 3,
+    "wa_bandingkan": 3,
+    "wa_selamat": 3,
+    "backdate": 2,
+    "pengabdian": 2,
+    "ringkasan_similarity": 2,
+    "wa_kirim_ganda": 2,
+    "wa_etika": 2,
+    "publisher": 1,
+    "portal": 1,
+    "pemilihan_jurnal": 1,
+    "akreditasi": 1,
+    "waktu_terbit": 1,
+    "tanggal_publikasi": 1,
+    "sumber": 1,
+    "pengertian_jurnal": 1
+  },
+  "per_verification_status": {
+    "terverifikasi": 1374,
+    "panduan_aman": 908,
+    "belum_tersedia": 58,
+    "perlu_konfirmasi": 243,
+    "terverifikasi_dari_pengumuman": 39,
+    "terverifikasi untuk periode; bulan pasti tidak dicantumkan": 3
+  },
+  "id_duplikat": {},
+  "kolom_wajib_kosong": {
+    "source_url": [
+      "KB-2222"
+    ]
+  },
+  "bulan_terbit_kosong_non_ALL": [],
+  "status_tidak_baku": [
+    {
+      "id": "KB-0715",
+      "journal_code": "SHH",
+      "status": "terverifikasi untuk periode; bulan pasti tidak dicantumkan"
+    },
+    {
+      "id": "KB-1438",
+      "journal_code": "SHH",
+      "status": "terverifikasi untuk periode; bulan pasti tidak dicantumkan"
+    },
+    {
+      "id": "KB-1439",
+      "journal_code": "SHH",
+      "status": "terverifikasi untuk periode; bulan pasti tidak dicantumkan"
+    }
+  ],
+  "status_per_jurnal": [
+    {
+      "journal_code": "ALL",
+      "status": "belum_tersedia",
+      "jumlah": 1,
+      "id": "KB-0012"
+    },
+    {
+      "journal_code": "EJECS",
+      "status": "perlu_konfirmasi",
+      "jumlah": 14,
+      "id": "KB-0570, KB-0576, KB-0578, KB-0581, KB-0588, KB-0589, KB-1792, KB-1793, KB-1814, KB-1815, KB-1818, KB-1819, KB-1824, KB-1825"
+    },
+    {
+      "journal_code": "EJECS",
+      "status": "belum_tersedia",
+      "jumlah": 6,
+      "id": "KB-0571, KB-0572, KB-1796, KB-1797, KB-1826, KB-1827"
+    },
+    {
+      "journal_code": "EJIMCS",
+      "status": "perlu_konfirmasi",
+      "jumlah": 14,
+      "id": "KB-0648, KB-0654, KB-0656, KB-0659, KB-0666, KB-0667, KB-1912, KB-1913, KB-1934, KB-1935, KB-1938, KB-1939, KB-1944, KB-1945"
+    },
+    {
+      "journal_code": "EJIMCS",
+      "status": "belum_tersedia",
+      "jumlah": 3,
+      "id": "KB-0650, KB-1946, KB-1947"
+    },
+    {
+      "journal_code": "EJINCS",
+      "status": "perlu_konfirmasi",
+      "jumlah": 14,
+      "id": "KB-0687, KB-0693, KB-0695, KB-0698, KB-0705, KB-0706, KB-1972, KB-1973, KB-1994, KB-1995, KB-1998, KB-1999, KB-2004, KB-2005"
+    },
+    {
+      "journal_code": "EJINCS",
+      "status": "belum_tersedia",
+      "jumlah": 3,
+      "id": "KB-0689, KB-2006, KB-2007"
+    },
+    {
+      "journal_code": "EJPCS",
+      "status": "perlu_konfirmasi",
+      "jumlah": 14,
+      "id": "KB-0609, KB-0615, KB-0617, KB-0620, KB-0627, KB-0628, KB-1852, KB-1853, KB-1874, KB-1875, KB-1878, KB-1879, KB-1884, KB-1885"
+    },
+    {
+      "journal_code": "EJPCS",
+      "status": "belum_tersedia",
+      "jumlah": 3,
+      "id": "KB-0611, KB-1886, KB-1887"
+    },
+    {
+      "journal_code": "ESAF",
+      "status": "perlu_konfirmasi",
+      "jumlah": 16,
+      "id": "KB-0119, KB-0120, KB-0121, KB-0131, KB-0135, KB-0141, KB-1100, KB-1101, KB-1102, KB-1103, KB-1104, KB-1105, KB-1132, KB-1133, KB-1138, KB-1139"
+    },
+    {
+      "journal_code": "ESAF",
+      "status": "belum_tersedia",
+      "jumlah": 3,
+      "id": "KB-0132, KB-1134, KB-1135"
+    },
+    {
+      "journal_code": "ESEE",
+      "status": "perlu_konfirmasi",
+      "jumlah": 19,
+      "id": "KB-0161, KB-0162, KB-0163, KB-0164, KB-0174, KB-0178, KB-0184, KB-1166, KB-1167, KB-1168, KB-1169, KB-1170, KB-1171, KB-1182, KB-1183, KB-1198, KB-1199, KB-1204, KB-1205"
+    },
+    {
+      "journal_code": "ESEE",
+      "status": "belum_tersedia",
+      "jumlah": 3,
+      "id": "KB-0175, KB-1200, KB-1201"
+    },
+    {
+      "journal_code": "ESISCS",
+      "status": "perlu_konfirmasi",
+      "jumlah": 16,
+      "id": "KB-0252, KB-0253, KB-0254, KB-0264, KB-0268, KB-0274, KB-1298, KB-1299, KB-1300, KB-1301, KB-1302, KB-1303, KB-1330, KB-1331, KB-1336, KB-1337"
+    },
+    {
+      "journal_code": "ESISCS",
+      "status": "belum_tersedia",
+      "jumlah": 6,
+      "id": "KB-0255, KB-0265, KB-1304, KB-1305, KB-1332, KB-1333"
+    },
+    {
+      "journal_code": "ESLE",
+      "status": "perlu_konfirmasi",
+      "jumlah": 19,
+      "id": "KB-0204, KB-0206, KB-0207, KB-0208, KB-0218, KB-0222, KB-0228, KB-1232, KB-1233, KB-1234, KB-1235, KB-1236, KB-1237, KB-1246, KB-1247, KB-1264, KB-1265, KB-1270, KB-1271"
+    },
+    {
+      "journal_code": "ESLE",
+      "status": "belum_tersedia",
+      "jumlah": 6,
+      "id": "KB-0205, KB-0219, KB-1248, KB-1249, KB-1266, KB-1267"
+    },
+    {
+      "journal_code": "ESLHR",
+      "status": "perlu_konfirmasi",
+      "jumlah": 16,
+      "id": "KB-0033, KB-0034, KB-0035, KB-0045, KB-0049, KB-0055, KB-0968, KB-0969, KB-0970, KB-0971, KB-0972, KB-0973, KB-1000, KB-1001, KB-1006, KB-1007"
+    },
+    {
+      "journal_code": "ESLHR",
+      "status": "belum_tersedia",
+      "jumlah": 3,
+      "id": "KB-0046, KB-1002, KB-1003"
+    },
+    {
+      "journal_code": "ESMB",
+      "status": "perlu_konfirmasi",
+      "jumlah": 16,
+      "id": "KB-0076, KB-0077, KB-0078, KB-0088, KB-0092, KB-0098, KB-1034, KB-1035, KB-1036, KB-1037, KB-1038, KB-1039, KB-1066, KB-1067, KB-1072, KB-1073"
+    },
+    {
+      "journal_code": "ESMB",
+      "status": "belum_tersedia",
+      "jumlah": 3,
+      "id": "KB-0089, KB-1068, KB-1069"
+    },
+    {
+      "journal_code": "ESSSH",
+      "status": "perlu_konfirmasi",
+      "jumlah": 16,
+      "id": "KB-0296, KB-0297, KB-0298, KB-0308, KB-0312, KB-0318, KB-1364, KB-1365, KB-1366, KB-1367, KB-1368, KB-1369, KB-1396, KB-1397, KB-1402, KB-1403"
+    },
+    {
+      "journal_code": "ESSSH",
+      "status": "belum_tersedia",
+      "jumlah": 6,
+      "id": "KB-0299, KB-0309, KB-1370, KB-1371, KB-1398, KB-1399"
+    },
+    {
+      "journal_code": "SAK",
+      "status": "perlu_konfirmasi",
+      "jumlah": 13,
+      "id": "KB-0416, KB-0422, KB-0424, KB-0427, KB-0433, KB-1552, KB-1553, KB-1574, KB-1575, KB-1578, KB-1579, KB-1584, KB-1585"
+    },
+    {
+      "journal_code": "SAK",
+      "status": "belum_tersedia",
+      "jumlah": 3,
+      "id": "KB-0418, KB-1586, KB-1587"
+    },
+    {
+      "journal_code": "SEK",
+      "status": "perlu_konfirmasi",
+      "jumlah": 10,
+      "id": "KB-0455, KB-0461, KB-0466, KB-0472, KB-1612, KB-1613, KB-1634, KB-1635, KB-1644, KB-1645"
+    },
+    {
+      "journal_code": "SHH",
+      "status": "perlu_konfirmasi",
+      "jumlah": 13,
+      "id": "KB-0332, KB-0338, KB-0344, KB-0349, KB-0355, KB-1432, KB-1433, KB-1440, KB-1441, KB-1454, KB-1455, KB-1464, KB-1465"
+    },
+    {
+      "journal_code": "SISH",
+      "status": "perlu_konfirmasi",
+      "jumlah": 10,
+      "id": "KB-0533, KB-0539, KB-0544, KB-0550, KB-1732, KB-1733, KB-1754, KB-1755, KB-1764, KB-1765"
+    },
+    {
+      "journal_code": "SISH",
+      "status": "belum_tersedia",
+      "jumlah": 9,
+      "id": "KB-0530, KB-0534, KB-0535, KB-1736, KB-1737, KB-1746, KB-1747, KB-1766, KB-1767"
+    },
+    {
+      "journal_code": "SMB",
+      "status": "perlu_konfirmasi",
+      "jumlah": 10,
+      "id": "KB-0377, KB-0383, KB-0388, KB-0394, KB-1492, KB-1493, KB-1514, KB-1515, KB-1524, KB-1525"
+    },
+    {
+      "journal_code": "SPP",
+      "status": "perlu_konfirmasi",
+      "jumlah": 13,
+      "id": "KB-0488, KB-0494, KB-0500, KB-0505, KB-0511, KB-1672, KB-1673, KB-1680, KB-1681, KB-1694, KB-1695, KB-1704, KB-1705"
+    }
+  ],
+  "apc_status_bukan_terverifikasi": [
+    {
+      "journal_code": "ESLHR",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0033"
+    },
+    {
+      "journal_code": "ESMB",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0076"
+    },
+    {
+      "journal_code": "ESAF",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0119"
+    },
+    {
+      "journal_code": "ESEE",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0162"
+    },
+    {
+      "journal_code": "ESLE",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0206"
+    },
+    {
+      "journal_code": "ESISCS",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0252"
+    },
+    {
+      "journal_code": "ESSSH",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0296"
+    },
+    {
+      "journal_code": "ESLHR",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0968"
+    },
+    {
+      "journal_code": "ESLHR",
+      "status": "perlu_konfirmasi",
+      "id": "KB-0969"
+    },
+    {
+      "journal_code": "ESMB",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1034"
+    },
+    {
+      "journal_code": "ESMB",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1035"
+    },
+    {
+      "journal_code": "ESAF",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1100"
+    },
+    {
+      "journal_code": "ESAF",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1101"
+    },
+    {
+      "journal_code": "ESEE",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1166"
+    },
+    {
+      "journal_code": "ESEE",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1167"
+    },
+    {
+      "journal_code": "ESLE",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1232"
+    },
+    {
+      "journal_code": "ESLE",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1233"
+    },
+    {
+      "journal_code": "ESISCS",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1298"
+    },
+    {
+      "journal_code": "ESISCS",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1299"
+    },
+    {
+      "journal_code": "ESSSH",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1364"
+    },
+    {
+      "journal_code": "ESSSH",
+      "status": "perlu_konfirmasi",
+      "id": "KB-1365"
+    }
+  ],
+  "kontradiksi": [
+    {
+      "jenis": "APC (satu jawaban menyebut beberapa nominal)",
+      "journal_code": "ESLHR",
+      "nilai": "Rp:200000 | Rp:500000",
+      "id": "KB-0033, KB-0968",
+      "status": "perlu_konfirmasi"
+    }
+  ]
+}

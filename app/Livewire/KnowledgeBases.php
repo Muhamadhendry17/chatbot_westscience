@@ -166,17 +166,11 @@ class KnowledgeBases extends Component
             return;
         }
 
-        $scope = app(InstitutionRouter::class)->detect($this->testText);
-        $entries = KnowledgeBase::active()
-            ->where(function ($q) use ($scope) {
-                $q->where('knowledge_scope', $scope)
-                    ->orWhereNull('knowledge_scope');
-            })
-            ->get();
+        $scope = app(InstitutionRouter::class)->resolveFromKnowledgeBase($this->testText);
 
-        $flowReply = ConversationFlow::closingReply($this->testText)
-            ?? ConversationFlow::greetingReply($this->testText)
-            ?? ConversationFlow::promptReply($this->testText)
+        $flowReply = ConversationFlow::closingReply($this->testText, $scope)
+            ?? ConversationFlow::greetingReply($this->testText, $scope)
+            ?? ConversationFlow::promptReply($this->testText, $scope)
             ?? ConversationFlow::helpRequestReply($this->testText);
 
         if ($flowReply !== null) {
@@ -190,6 +184,25 @@ class KnowledgeBases extends Component
 
             return;
         }
+
+        if ($scope === null) {
+            $this->testResult = [
+                'found' => false,
+                'title' => 'Penerbit belum jelas',
+                'score' => null,
+                'method' => 'Klarifikasi scope',
+                'reply' => ConversationFlow::publisherChoiceReply(),
+            ];
+
+            return;
+        }
+
+        $entries = KnowledgeBase::active()
+            ->where(function ($q) use ($scope) {
+                $q->where('knowledge_scope', $scope)
+                    ->orWhereNull('knowledge_scope');
+            })
+            ->get();
 
         $body = ConversationFlow::stripGreeting($this->testText);
         $threshold = (float) Setting::get('match_threshold', 0.6);

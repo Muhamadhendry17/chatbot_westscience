@@ -20,6 +20,9 @@ class Conversation extends Model
             'fallback_sent_at' => 'datetime',
             'link_offered_at' => 'datetime',
             'pending_journal_at' => 'datetime',
+            'handoff_at' => 'datetime',
+            'knowledge_scope_confirmed' => 'boolean',
+            'selected_knowledge_scopes' => 'array',
         ];
     }
 
@@ -60,6 +63,34 @@ class Conversation extends Model
     public function displayName(): string
     {
         return $this->name ?: ($this->hasHiddenPhoneNumber() ? 'Kontak WhatsApp' : $this->phone);
+    }
+
+    public function firstName(): ?string
+    {
+        $name = trim((string) $this->name);
+
+        if ($name === '') {
+            return null;
+        }
+
+        $name = preg_replace('/[^\p{L}\p{M}\s.\'-]/u', ' ', $name) ?? '';
+        $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+
+        if ($name === '') {
+            return null;
+        }
+
+        $first = trim(preg_split('/\s+/u', $name)[0] ?? '', " .'-");
+
+        if ($first === '' || mb_strlen($first) < 2 || mb_strlen($first) > 20) {
+            return null;
+        }
+
+        if (in_array(mb_strtolower($first), ['whatsapp', 'kontak', 'contact', 'user', 'unknown', 'admin', 'test'], true)) {
+            return null;
+        }
+
+        return mb_convert_case($first, MB_CASE_TITLE, 'UTF-8');
     }
 
     public function displayPhone(): string

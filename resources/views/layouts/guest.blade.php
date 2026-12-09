@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    @vite('resources/css/app.css')
     <style>
         :root {
             --bg: #f1f5f9;
@@ -93,7 +93,6 @@
             border-color: var(--accent);
             box-shadow: 0 0 0 3px rgba(203, 60, 255, .16);
         }
-        /* keep the theme border/background above the Tailwind forms plugin */
         input.input {
             border: 1px solid var(--input-border);
             background-color: var(--input-bg);

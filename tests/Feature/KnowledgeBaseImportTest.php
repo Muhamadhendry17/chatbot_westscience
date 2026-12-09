@@ -72,6 +72,52 @@ class KnowledgeBaseImportTest extends TestCase
         $this->assertStringContainsString('terbitan berkala', $entry->answer);
     }
 
+    public function test_westscience_import_maps_journal_names_to_codes(): void
+    {
+        app(KnowledgeBaseImporter::class)->import(base_path('exports/westscience_press_knowledge_base_v1.csv'));
+
+        $fasttrack = KnowledgeBase::where('source_id', 'WS-0079')->firstOrFail();
+        $profile = KnowledgeBase::where('source_id', 'WS-0045')->firstOrFail();
+
+        $this->assertSame('WSIS', $fasttrack->journal_code);
+        $this->assertSame('West Science Interdisciplinary Studies', $fasttrack->journal_name);
+        $this->assertSame('WSIS', $profile->journal_code);
+        $this->assertSame('West Science Interdisciplinary Studies', $profile->journal_name);
+    }
+
+    public function test_westscience_import_includes_sdi_schedule_and_submission_link(): void
+    {
+        app(KnowledgeBaseImporter::class)->import(base_path('exports/westscience_press_knowledge_base_v1.csv'));
+
+        $schedule = KnowledgeBase::where('source_id', 'WS-0153')->firstOrFail();
+        $submission = KnowledgeBase::where('source_id', 'WS-0154')->firstOrFail();
+
+        $this->assertSame('westscience', $schedule->knowledge_scope);
+        $this->assertSame('SDI', $schedule->journal_code);
+        $this->assertSame('Sustainable Development Insights', $schedule->journal_name);
+        $this->assertSame('Maret, Juli, November', $schedule->months);
+        $this->assertSame('https://wsj.westsciences.com/index.php/sdi/about/submissions', $schedule->link);
+        $this->assertStringContainsString('3 edisi per tahun', $schedule->answer);
+        $this->assertSame('https://wsj.westsciences.com/index.php/sdi/about/submissions', $submission->link);
+    }
+
+    public function test_import_rejects_csv_without_question_and_answer_headers(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'kb-invalid-');
+
+        $this->assertNotFalse($path);
+        file_put_contents($path, "id,publisher\nWS-TEST,Westscience Press\n");
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('CSV wajib memiliki kolom: question, answer');
+
+        try {
+            app(KnowledgeBaseImporter::class)->import($path);
+        } finally {
+            unlink($path);
+        }
+    }
+
     public function test_imports_journal_metadata_and_builds_month_directory(): void
     {
         $entries = $this->entries();

@@ -18,6 +18,9 @@
     </div>
 
     <form wire:submit="login" class="card space-y-4 p-6">
+        @if (session()->has('status'))
+            <p class="text-sm" style="color:var(--ok-text)">{{ session('status') }}</p>
+        @endif
         <div>
             <label class="field-label" for="email">Email</label>
             <input id="email" type="email" wire:model="email" autocomplete="username" autofocus
@@ -35,6 +38,10 @@
             <input type="checkbox" wire:model="remember" @checked($remember) class="h-4 w-4 rounded" style="border-color: var(--input-border)">
             Ingat saya
         </label>
+
+        <div class="text-right">
+            <a href="{{ route('password.request') }}" class="text-xs" style="color:var(--accent-text)">Lupa kata sandi?</a>
+        </div>
 
         <button class="btn-primary" wire:loading.attr="disabled" wire:target="login">
             <span wire:loading.remove wire:target="login">Masuk</span>

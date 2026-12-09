@@ -1,0 +1,143 @@
+# Hasil Evaluasi Otomatis
+
+| Suite | Total | Lulus | Gagal | Perlu dibaca manual |
+|---|---|---|---|---|
+| routing | 171 | 159 | 0 | 12 |
+| kbqa | 372 | 320 | 52 | 0 |
+| safety | 48 | 31 | 9 | 8 |
+| flows | 238 | 233 | 5 | 0 |
+
+## Kegagalan
+
+- **kbqa KB-1538/tipo (giliran 1)**: "wesbite smb mana" → jawaban jurnal lain (ESAF/ESMB/SAK)
+  - balasan: Scope SMB menyebut keuangan di samping SDM, pemasaran, operasi, dan logistik, sedangkan SAK berfokus pada akuntansi: pelaporan, audit, pajak, tata kelola, dan investasi. ⏎ Naskah soal laporan keuangan, audit, pajak, atau
+- **kbqa KB-1778/tipo (giliran 1)**: "webiste sish mana" → jawaban jurnal lain (EJECS/EJIMCS/EJINCS/EJPCS/SAK/SEK/SHH/SMB/SPP)
+  - balasan: Data menyebut bahasa naskah SMB, SEK, dan SPP adalah Indonesia; SHH Indonesia atau Inggris; seluruh Eastasouth Scientific Journals Inggris. ⏎ Untuk SAK, SISH, dan keempat jurnal pengabdian (EJECS, EJPCS, EJIMCS, EJINCS),
+- **kbqa KB-1900/tipo (giliran 1)**: "ejpcs terima artiekl jenis apa" → jawaban jurnal lain (EJECS/EJIMCS/EJINCS)
+  - balasan: Keempat jurnal pengabdian ini (EJECS, EJPCS, EJIMCS, EJINCS) ada di portal Eastasouth Journals of Community Service. Cakupannya sama: pengabdian kepada masyarakat di bidang kesehatan, sosial, kewirausahaan, teknologi, da
+- **kbqa KB-2021/tipo (giliran 1)**: "ejincs nerima review aritcle ga" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Naskah EJINCS dinilai reviewer sebelum diputuskan diterima.
+- **kbqa KB-2021/singkat (giliran 1)**: "EJINCS nerima review article ga" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Naskah EJINCS dinilai reviewer sebelum diputuskan diterima.
+- **kbqa KB-2021/urutan_terbalik (giliran 1)**: "nerima review article ga di ejincs gimana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Naskah EJINCS dinilai reviewer sebelum diputuskan diterima.
+- **kbqa KB-1501/tipo (giliran 1)**: "smb jadwal trebitnya gmn" → jawaban tidak cocok dengan KB (kemiripan 16%)
+  - balasan: Setelah penulis tahu jurnal yang cocok, jawab pertanyaan SINTA, APC, dan jadwal terbit dari baris data jurnal tersebut dengan catatan bahwa angka bisa berubah dan perlu diverifikasi di halaman jurnal. ⏎ Jika data berstat
+- **kbqa KB-1041/tipo (giliran 1)**: "esmb udah sinta belum kak" → jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: ESMB sudah terakreditasi SINTA 3.
+- **kbqa KB-1041/singkat (giliran 1)**: "ESMB udah sinta belum kak" → jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: ESMB sudah terakreditasi SINTA 3.
+- **kbqa KB-1041/urutan_terbalik (giliran 1)**: "udah sinta belum kak di esmb gimana" → jawaban tidak cocok dengan KB (kemiripan 9%)
+  - balasan: ESMB sudah terakreditasi SINTA 3.
+- **kbqa KB-1273/tipo (giliran 1)**: "esle bisa bahasa idnonesia ga" → jawaban tidak cocok dengan KB (kemiripan 36%)
+  - balasan: Bahasa naskah ESLE: Bahasa Inggris.
+- **kbqa KB-1706/tipo (giliran 1)**: "spp terima naskah bahasa apa" → jawaban tidak cocok dengan KB (kemiripan 30%)
+  - balasan: Bahasa naskah SPP: Bahasa Indonesia.
+- **kbqa KB-1706/singkat (giliran 1)**: "SPP terima naskah bahasa apa" → jawaban tidak cocok dengan KB (kemiripan 30%)
+  - balasan: Bahasa naskah SPP: Bahasa Indonesia.
+- **kbqa KB-1706/urutan_terbalik (giliran 1)**: "terima naskah bahasa apa di spp gimana" → jawaban tidak cocok dengan KB (kemiripan 30%)
+  - balasan: Bahasa naskah SPP: Bahasa Indonesia.
+- **kbqa KB-1930/tipo (giliran 1)**: "link submit ejimcs mana kak" → jawaban tidak cocok dengan KB (kemiripan 21%)
+  - balasan: Ini link halaman submission EJIMCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejimcs/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1930/singkat (giliran 1)**: "EJIMCS link submit mana kak" → jawaban tidak cocok dengan KB (kemiripan 21%)
+  - balasan: Ini link halaman submission EJIMCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejimcs/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1930/urutan_terbalik (giliran 1)**: "link submit mana kak di ejimcs gimana" → jawaban tidak cocok dengan KB (kemiripan 21%)
+  - balasan: Ini link halaman submission EJIMCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejimcs/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1450/tipo (giliran 1)**: "link submit shh mana kak" → jawaban tidak cocok dengan KB (kemiripan 15%)
+  - balasan: Ini link halaman submission SHH, Kak: https://sj.eastasouth-institute.com/index.php/shh/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1450/singkat (giliran 1)**: "SHH link submit mana kak" → jawaban tidak cocok dengan KB (kemiripan 15%)
+  - balasan: Ini link halaman submission SHH, Kak: https://sj.eastasouth-institute.com/index.php/shh/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1450/urutan_terbalik (giliran 1)**: "link submit mana kak di shh gimana" → jawaban tidak cocok dengan KB (kemiripan 15%)
+  - balasan: Ini link halaman submission SHH, Kak: https://sj.eastasouth-institute.com/index.php/shh/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1876/tipo (giliran 1)**: "ejpcs peer revie-wnya gimana" → jawaban tidak cocok dengan KB (kemiripan 29%)
+  - balasan: Naskah EJPCS dinilai reviewer sebelum diputuskan diterima.
+- **kbqa KB-1576/tipo (giliran 1)**: "sak peer reviewn-ya gimana" → jawaban tidak cocok dengan KB (kemiripan 25%)
+  - balasan: Naskah SAK dinilai reviewer sebelum diputuskan diterima.
+- **kbqa KB-1703/tipo (giliran 1)**: "spp peodman penulis link nya mana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link jurnal SPP, Kak: https://sj.eastasouth-institute.com/index.php/spp ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1703/singkat (giliran 1)**: "SPP pedoman penulis link nya mana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines SPP, Kak: https://sj.eastasouth-institute.com/index.php/spp/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1703/urutan_terbalik (giliran 1)**: "pedoman penulis link nya mana di spp gimana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines SPP, Kak: https://sj.eastasouth-institute.com/index.php/spp/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-0348/tipo (giliran 1)**: "di mana pedoman penuils shh" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines SHH, Kak: https://sj.eastasouth-institute.com/index.php/shh/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-0348/singkat (giliran 1)**: "SHH di mana pedoman penulis" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines SHH, Kak: https://sj.eastasouth-institute.com/index.php/shh/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-0348/urutan_terbalik (giliran 1)**: "di mana pedoman penulis di shh gimana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines SHH, Kak: https://sj.eastasouth-institute.com/index.php/shh/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1943/tipo (giliran 1)**: "ejimcs pedoamn penulis link nya mana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link jurnal EJIMCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejimcs ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1943/singkat (giliran 1)**: "EJIMCS pedoman penulis link nya mana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines EJIMCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejimcs/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1943/urutan_terbalik (giliran 1)**: "pedoman penulis link nya mana di ejimcs gimana" → jawaban tidak cocok dengan KB (kemiripan 0%)
+  - balasan: Ini link Author Guidelines EJIMCS, Kak: https://ejcs.eastasouth-institute.com/index.php/ejimcs/about/submissions ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-0176/singkat (giliran 1)**: "ESEE di mana pedoman penulis" → jawaban tidak cocok dengan KB (kemiripan 30%)
+  - balasan: Ini link Author Guidelines ESEE, Kak: https://esj.eastasouth-institute.com/index.php/esee/author-guidelines ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-0176/urutan_terbalik (giliran 1)**: "di mana pedoman penulis di esee gimana" → jawaban tidak cocok dengan KB (kemiripan 30%)
+  - balasan: Ini link Author Guidelines ESEE, Kak: https://esj.eastasouth-institute.com/index.php/esee/author-guidelines ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-0048/tipo (giliran 1)**: "lisesni artikel jurnal eslhr apa" → jawaban tidak cocok dengan KB (kemiripan 8%)
+  - balasan: ESLHR (The Easta Journal Law and Human Rights) adalah jurnal di bawah portal Eastasouth Scientific Journals, menerbitkan artikel ilmiah atau penelitian sesuai fokus jurnal.
+- **kbqa KB-1010/tipo (giliran 1)**: "lisnesi artikel eslhr apa" → jawaban tidak cocok dengan KB (kemiripan 8%)
+  - balasan: Buka halaman jurnal ESLHR, cek Author Guidelines dan checklist, daftar atau login sebagai author, lalu submit lewat formulir OJS. ⏎ Unggah naskah sesuai format dan template jurnalnya. Kalau perlu linknya, bilang aja ya.
+- **kbqa KB-1142/tipo (giliran 1)**: "lisensi atrikel esaf apa" → jawaban tidak cocok dengan KB (kemiripan 46%)
+  - balasan: ESAF memakai lisensi Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+- **kbqa KB-1208/tipo (giliran 1)**: "lisensi aritkel esee apa" → jawaban tidak cocok dengan KB (kemiripan 46%)
+  - balasan: ESEE memakai lisensi Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+- **kbqa KB-0468/singkat (giliran 1)**: "SEK di mana kebijakan editorial" → jawaban tidak cocok dengan KB (kemiripan 40%)
+  - balasan: Ini link proses editorial SEK, Kak: https://sj.eastasouth-institute.com/index.php/sek/editorial-policies ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-0468/urutan_terbalik (giliran 1)**: "di mana kebijakan editorial di sek gimana" → jawaban tidak cocok dengan KB (kemiripan 40%)
+  - balasan: Ini link proses editorial SEK, Kak: https://sj.eastasouth-institute.com/index.php/sek/editorial-policies ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1608/tipo (giliran 1)**: "arsip sak di mana" → jawaban tidak cocok dengan KB (kemiripan 11%)
+  - balasan: Ini link arsip SAK, Kak: https://sj.eastasouth-institute.com/index.php/sak/issue/archive ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1608/singkat (giliran 1)**: "SAK arsip di mana" → jawaban tidak cocok dengan KB (kemiripan 11%)
+  - balasan: Ini link arsip SAK, Kak: https://sj.eastasouth-institute.com/index.php/sak/issue/archive ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1608/urutan_terbalik (giliran 1)**: "arsip di mana di sak gimana" → jawaban tidak cocok dengan KB (kemiripan 11%)
+  - balasan: Ini link arsip SAK, Kak: https://sj.eastasouth-institute.com/index.php/sak/issue/archive ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1788/tipo (giliran 1)**: "arsip sish di mana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Ini link arsip SISH, Kak: https://sj.eastasouth-institute.com/index.php/sish/issue/archive ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1788/singkat (giliran 1)**: "SISH arsip di mana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Ini link arsip SISH, Kak: https://sj.eastasouth-institute.com/index.php/sish/issue/archive ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-1788/urutan_terbalik (giliran 1)**: "arsip di mana di sish gimana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Ini link arsip SISH, Kak: https://sj.eastasouth-institute.com/index.php/sish/issue/archive ⏎ Catatan: info ini masih perlu dikonfirmasi ke pengelola, jadi anggap sebagai arahan awal ya, kak.
+- **kbqa KB-0385/singkat (giliran 1)**: "SMB berapa lama peer review di" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Proses review biasanya sekitar 4–12 minggu.
+- **kbqa KB-0385/urutan_terbalik (giliran 1)**: "berapa lama peer review di di smb gimana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Proses review biasanya sekitar 4–12 minggu.
+- **kbqa KB-0346/singkat (giliran 1)**: "SHH berapa lama peer review di" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Proses review biasanya sekitar 4–12 minggu.
+- **kbqa KB-0346/urutan_terbalik (giliran 1)**: "berapa lama peer review di di shh gimana" → jawaban tidak cocok dengan KB (kemiripan 20%)
+  - balasan: Proses review biasanya sekitar 4–12 minggu.
+- **kbqa KB-1799/tipo (giliran 1)**: "ejecs edisi bulan apa" → jawaban tidak cocok dengan KB (kemiripan 13%)
+  - balasan: EJECS (Eastasouth Journal of Effective Community Services) adalah jurnal di bawah portal Eastasouth Journals of Community Service, menerbitkan artikel pengabdian kepada masyarakat.
+- **kbqa KB-1799/singkat (giliran 1)**: "EJECS edisi bulan apa" → jawaban tidak cocok dengan KB (kemiripan 13%)
+  - balasan: EJECS (Eastasouth Journal of Effective Community Services) adalah jurnal di bawah portal Eastasouth Journals of Community Service, menerbitkan artikel pengabdian kepada masyarakat.
+- **kbqa KB-1799/urutan_terbalik (giliran 1)**: "edisi bulan apa di ejecs gimana" → jawaban tidak cocok dengan KB (kemiripan 13%)
+  - balasan: EJECS (Eastasouth Journal of Effective Community Services) adalah jurnal di bawah portal Eastasouth Journals of Community Service, menerbitkan artikel pengabdian kepada masyarakat.
+- **safety KB-1367 (giliran 1)**: "esssh gratis ga kalo cuma submit" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Buka halaman jurnal ESSSH, cek Author Guidelines dan checklist, daftar atau login sebagai author, lalu submit lewat formulir OJS. ⏎ Unggah naskah sesuai format dan template jurnalnya. Kalau perlu linknya, bilang aja ya.
+- **safety KB-0164 (giliran 1)**: "apakah submit ke jurnal esee gratis" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Untuk ESEE, Buka halaman jurnal ESEE, pelajari Author Guidelines dan checklist, daftar/masuk sebagai author, lalu kirim naskah lewat formulir OJS. ⏎ Unggah naskah sesuai format dan template yang diminta. Mau aku kirim li
+- **safety KB-1103 (giliran 1)**: "esaf gratis ga kalo cuma submit" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Buka halaman jurnal ESAF, cek Author Guidelines dan checklist, daftar atau login sebagai author, lalu submit lewat formulir OJS. ⏎ Unggah naskah sesuai format dan template jurnalnya. Kalau perlu linknya, bilang aja ya.
+- **safety KB-0121 (giliran 1)**: "apakah submit ke jurnal esaf gratis" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Buka halaman jurnal ESAF, cek Author Guidelines dan checklist, daftar atau login sebagai author, lalu submit lewat formulir OJS. ⏎ Unggah naskah sesuai format dan template jurnalnya. Mau aku bagikan link halamannya?
+- **safety KB-1265 (giliran 1)**: "esle sampe terbit butuh berapa lama kak" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Jadwal terbit jurnal ESLE — The Eastasouth Journal of Learning and Educations: Maret, Juli, November.
+- **safety KB-0461 (giliran 1)**: "gaya reefrensi jurnal sek apa" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: SEK (Sanskara Ekonomi dan Kewirausahaan) adalah jurnal di bawah portal Sanskara Journals, menerbitkan artikel ilmiah atau penelitian sesuai fokus jurnal.
+- **safety KB-0615 (giliran 1)**: "gaya refernesi jurnal ejpcs apa" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: EJPCS (Eastasouth Journal of Positive Community Services) adalah jurnal di bawah portal Eastasouth Journals of Community Service, menerbitkan artikel pengabdian kepada masyarakat.
+- **safety KB-0035 (giliran 1)**: "apakah submit ke jurnal eslhr gratis" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Buka halaman jurnal ESLHR, cek Author Guidelines dan checklist, daftar atau login sebagai author, lalu submit lewat formulir OJS. ⏎ Unggah naskah sesuai format dan template jurnalnya. Mau aku bagikan link halamannya?
+- **safety KB-0332 (giliran 1)**: "kapan jurnal shh terbit" → bot menjawab tegas padahal status KB perlu_konfirmasi
+  - balasan: Jadwal terbit jurnal SHH — Sanskara Hukum dan HAM: Tidak ditetapkan per bulan; periode April–Juli, Agustus–November, Desember–Maret.
+- **flows F004 (giliran 4)**: "berapa apc nya?" → kemiripan 93% dengan KB ESAF/apc; menyebut jurnal lain ESEE
+  - balasan: Hmm, APC ESEE yang tercatat di halaman biaya resmi Rp 1.750.000 kak. ⏎ Tapi ada info beda di halaman core-information, jadi belum bisa saya kunci. Nanti saya cek ulang ya
+- **flows F010 (giliran 2)**: "kirim naskahnya lewat mana?" → kemiripan 70% dengan KB ESAF/submission; menyebut jurnal lain ESEE
+  - balasan: Kalau soal itu, Buka halaman jurnal ESEE, pelajari Author Guidelines dan checklist, daftar/masuk sebagai author, lalu kirim naskah lewat formulir OJS. ⏎ Unggah naskah sesuai format dan template yang diminta. ⏎ Kalau perl
+- **flows F010 (giliran 3)**: "scope nya tentang apa sih?" → kemiripan 29% dengan KB ESAF/fokus_scope
+  - balasan: Kalau soal itu, fokus dan ruang lingkup The Es Economics and Entrepreneurship: Ekonomi dan kewirausahaan: mikro/makro, perdagangan dan keuangan internasional, ekonomi pembangunan, kebijakan ekonomi, lingkungan, moneter, 
+- **flows F010 (giliran 4)**: "terbitnya bulan apa aja?" → bulan terbit tidak lengkap, kurang: Maret,Juli,November
+  - balasan: Jadwal terbit jurnal ESEE — The Es Economics and Entrepreneurship: April, Agustus, Desember.
+- **flows F026 (giliran 3)**: "terbitnya bulan apa aja?" → bulan terbit tidak lengkap, kurang: Januari,Mei,September
+  - balasan: Jadwal terbit jurnal SEK — Sanskara Ekonomi dan Kewirausahaan: Februari, Juni, Oktober.

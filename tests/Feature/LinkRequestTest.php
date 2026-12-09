@@ -67,7 +67,10 @@ class LinkRequestTest extends TestCase
 
     private function entry(array $attributes): void
     {
-        KnowledgeBase::create($attributes + ['is_active' => true]);
+        KnowledgeBase::create($attributes + [
+            'is_active' => true,
+            'knowledge_scope' => 'east_sanskara',
+        ]);
     }
 
     private function seedKnowledgeBase(): void
@@ -202,11 +205,11 @@ class LinkRequestTest extends TestCase
     {
         $this->send('cara submit artikel ke SMB');
 
-        $reply = $this->lastReply();
+        $reply = implode(' ', $this->replies());
 
         $this->assertStringNotContainsString('http', $reply);
         $this->assertStringContainsString('SMB', $reply);
-        $this->assertMatchesRegularExpression('/mau saya kirim linknya|kalau perlu linknya|mau saya bagikan link/iu', $reply);
+        $this->assertMatchesRegularExpression('/mau (?:saya|aku) kirim linknya|kalau perlu linknya|mau (?:saya|aku) bagikan link/iu', $reply);
     }
 
     public function test_follow_up_link_request_sends_exactly_one_smb_link(): void
@@ -259,11 +262,11 @@ class LinkRequestTest extends TestCase
     public function test_link_offer_is_not_repeated_when_the_user_ignores_it(): void
     {
         $this->send('cara submit artikel ke SMB');
-        $this->assertMatchesRegularExpression('/mau saya kirim linknya|kalau perlu linknya|mau saya bagikan link/iu', $this->lastReply());
+        $this->assertMatchesRegularExpression('/mau (?:saya|aku) kirim linknya|kalau perlu linknya|mau (?:saya|aku) bagikan link/iu', $this->lastReply());
 
         $this->send('cara submit artikel ke ESMB');
 
-        $this->assertDoesNotMatchRegularExpression('/mau saya kirim linknya|kalau perlu linknya|mau saya bagikan link/iu', $this->lastReply());
+        $this->assertDoesNotMatchRegularExpression('/mau (?:saya|aku) kirim linknya|kalau perlu linknya|mau (?:saya|aku) bagikan link/iu', $this->lastReply());
         $this->assertStringNotContainsString('http', $this->lastReply());
     }
 

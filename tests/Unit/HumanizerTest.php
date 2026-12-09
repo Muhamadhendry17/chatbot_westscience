@@ -116,10 +116,10 @@ class HumanizerTest extends TestCase
         );
     }
 
-    public function test_keeps_a_sad_emoji_in_an_apology(): void
+    public function test_removes_emoji_even_in_an_apology(): void
     {
         $this->assertSame(
-            'Maaf, Kak 😔 saya belum punya informasinya.',
+            'Maaf, Kak saya belum punya informasinya.',
             Humanizer::cleanAnswer('Maaf, Kak 😔 saya belum punya informasinya.'),
         );
     }
@@ -127,5 +127,142 @@ class HumanizerTest extends TestCase
     public function test_handles_empty_answer(): void
     {
         $this->assertSame('', Humanizer::cleanAnswer('   '));
+    }
+
+    public function test_splits_a_long_non_list_answer_into_separate_messages(): void
+    {
+        $answer = 'Artikel yang cocok untuk EJPCS: artikel pengabdian ke masyarakat. Cakupannya kesehatan, sosial, kewirausahaan, teknologi, dan pendidikan.';
+
+        $this->assertSame([
+            'Artikel yang cocok untuk EJPCS: artikel pengabdian ke masyarakat.',
+            'Cakupannya kesehatan, sosial, kewirausahaan, teknologi, dan pendidikan.',
+        ], Humanizer::parts($answer));
+    }
+
+    public function test_splits_schedule_and_price_paragraphs_into_separate_messages(): void
+    {
+        $schedule = 'Jadwal terbit jurnal JPKWS tersedia setiap bulan.';
+        $price = 'APC reguler JPKWS adalah Rp 350.000.';
+
+        $this->assertSame([$schedule, $price], Humanizer::parts($schedule."\n\n".$price));
+    }
+
+    public function test_keeps_journal_lists_in_one_message(): void
+    {
+        $answer = "Ini daftarnya:\n• SMB — Sanskara Manajemen dan Bisnis\n• ESMB — The Eastasouth Management and Business";
+
+        $this->assertSame([$answer], Humanizer::parts($answer));
+    }
+
+    public function test_splits_language_question_into_a_separate_message(): void
+    {
+        $answer = 'Untuk judul itu, ESISCS paling pas, Kak, karena fokusnya sistem informasi. Bahasa naskahnya Indonesia atau Inggris? Kalau mau, aku bisa bantu cek jurnal lain.';
+
+        $this->assertSame([
+            'Untuk judul itu, ESISCS paling pas, Kak, karena fokusnya sistem informasi.',
+            'Bahasa naskahnya Indonesia atau Inggris? Kalau mau, aku bisa bantu cek jurnal lain.',
+        ], Humanizer::parts($answer));
+    }
+
+    public function test_keeps_a_short_journal_list_with_language_question_in_two_messages(): void
+    {
+        $answer = "Untuk bidang itu, ada 2 jurnal yang paling relevan, kak:\n\n"
+            ."• ESAF — The Es Accounting and Finance (terbit: Maret, Juli, November)\n"
+            ."• SAK — Sanskara Akuntansi dan Keuangan (terbit: Januari, Mei, September)\n\n"
+            .'Bahasa naskahnya Indonesia atau Inggris? Kalau kamu kirim judul, aku bisa bantu cek.';
+
+        $parts = Humanizer::parts($answer);
+
+        $this->assertCount(2, $parts);
+        $this->assertStringContainsString('ESAF', $parts[0]);
+        $this->assertStringContainsString('SAK', $parts[0]);
+        $this->assertStringStartsWith('Bahasa naskahnya', $parts[1]);
+        $this->assertStringNotContainsString('Bahasa naskahnya', $parts[0]);
+    }
+
+    public function test_does_not_split_a_comparison_inside_a_journal_block(): void
+    {
+        $answer = "Ini perbandingan singkatnya, kak:\n\n"
+            ."*SAK* — Sanskara Akuntansi dan Keuangan\n"
+            ."Bahasa: belum tercatat\n"
+            ."APC: Rp 750.000\n\n"
+            ."*SEK* — Sanskara Ekonomi dan Kewirausahaan\n"
+            ."Bahasa: Indonesia\n"
+            ."APC: Rp 750.000\n\n"
+            .'Mau aku bantu pilih salah satu sesuai bidang naskahnya?';
+
+        $parts = Humanizer::parts($answer);
+
+        $this->assertLessThanOrEqual(3, count($parts));
+
+        foreach ($parts as $part) {
+            if (str_contains($part, '*SAK*')) {
+                $this->assertStringContainsString('Bahasa: belum tercatat', $part);
+                $this->assertStringContainsString('APC: Rp 750.000', $part);
+            }
+
+            if (str_contains($part, '*SEK*')) {
+                $this->assertStringContainsString('Bahasa: Indonesia', $part);
+                $this->assertStringContainsString('APC: Rp 750.000', $part);
+            }
+        }
+    }
+
+    public function test_humanizes_pengabdian_comparison_without_a_robotic_saya_prefix(): void
+    {
+        $answer = 'Keempat jurnal pengabdian (EJECS, EJPCS, EJIMCS, EJINCS) berada di portal Eastasouth Journals of Community Service dan scope-nya sama: pengabdian kepada masyarakat di bidang kesehatan, sosial, kewirausahaan, teknologi, dan pendidikan; EJINCS menekankan pengabdian melalui inovasi. Perbedaannya ada di jadwal terbit dan APC. Menurut data saya: EJECS terbit April, Agustus, Desember (APC Rp 250.000); EJPCS Januari, Mei, September (Rp 350.000); EJIMCS Maret, Juli, November (Rp 350.000); EJINCS Februari, Juni, Oktober (Rp 500.000). Biaya dan jadwal bisa berubah, jadi verifikasi lagi di halaman jurnal sebelum membayar. Bahasa naskah belum tertulis tegas, jadi saya konfirmasi ke pengelola. Yang dilihat adalah topik atau variabel utama naskah, bukan objek atau lokasi penelitiannya.';
+
+        $clean = Humanizer::cleanAnswer($answer);
+
+        $this->assertStringNotContainsString('saya:', $clean);
+        $this->assertStringContainsString('Cakupannya sama:', $clean);
+        $this->assertStringContainsString('ini rinciannya:', $clean);
+        $this->assertStringContainsString('cek lagi di halaman jurnal sebelum bayar', $clean);
+        $this->assertStringContainsString('aku belum bisa memastikan', $clean);
+        $this->assertStringContainsString('Yang jadi patokan', $clean);
+
+        $parts = Humanizer::parts($clean);
+
+        $this->assertCount(3, $parts);
+        $this->assertStringNotContainsString('saya:', $parts[1]);
+    }
+
+    public function test_splits_a_numbered_guide_into_one_message_per_number(): void
+    {
+        $answer = 'Urutan kerja: (1) cari variabel utama; (2) cocokkan bidang; (3) tentukan pasangan jurnal; (4) beri rekomendasi; (5) tanyakan data yang belum ada; (6) konfirmasi ke pengelola.';
+
+        $parts = Humanizer::parts($answer);
+
+        $this->assertCount(6, $parts);
+        $this->assertStringStartsWith('Urutan kerja:', $parts[0]);
+        $this->assertStringContainsString("\n\n1. cari variabel utama.", $parts[0]);
+        $this->assertStringStartsWith('2. cocokkan bidang.', $parts[1]);
+        $this->assertStringStartsWith('6. konfirmasi ke pengelola.', $parts[5]);
+        $this->assertStringNotContainsString('(1)', $parts[0]);
+
+        foreach ($parts as $part) {
+            $this->assertStringEndsWith('.', $part);
+        }
+    }
+
+    public function test_splits_a_long_bullet_list_into_at_most_three_messages(): void
+    {
+        $answer = "Ini daftarnya:\n"
+            ."• ESMB — The Eastasouth Management and Business (terbit: Januari, Mei, September)\n"
+            ."• ESISCS — The Eastasouth Journal of Information System and Computer Science (terbit: April, Agustus, Desember)\n"
+            ."• ESSSH — The Eastasouth Journal of Social Science and Humanities (terbit: Februari, Juni, Oktober)\n"
+            ."• EJECS — Eastasouth Journal of Effective Community Services (terbit: April, Agustus, Desember)\n"
+            ."• EJIMCS — Eastasouth Journal of Impactive Community Services (terbit: Maret, Juli, November)\n"
+            ."• EJPCS — Eastasouth Journal of Positive Community Services (terbit: Januari, Mei, September)\n"
+            ."• ESLE — The Eastasouth Journal of Learning and Educations (terbit: Maret, Juli, November)\n"
+            ."• SMB — Sanskara Manajemen dan Bisnis (terbit: Maret, Juli, November)\n"
+            .'• SPP — Sanskara Pendidikan dan Pengajaran (terbit: Januari, Mei, September)';
+
+        $parts = Humanizer::parts($answer);
+
+        $this->assertGreaterThan(1, count($parts));
+        $this->assertLessThanOrEqual(3, count($parts));
+        $this->assertStringContainsString('ESMB', $parts[0]);
+        $this->assertStringContainsString('SPP', $parts[array_key_last($parts)]);
     }
 }

@@ -9,6 +9,7 @@
         return $date->format('d') . ' ' . $months[(int) $date->format('n') - 1] . ' ' . $date->format('Y H:i');
     };
     $fmt = fn ($value) => number_format((float) $value, 0, ',', '.');
+    $periodYear = (int) substr($period, 0, 4);
     $chartTop = max(1, $series['max']);
     $step = max(1, (int) ceil($chartTop / 4));
     $chartTop = $step * 4;
@@ -112,7 +113,7 @@
                         <span class="shrink-0 font-medium title">{{ $portal['percent'] }}%</span>
                     </div>
                 @empty
-                    <p class="text-sm muted">Belum ada data portal.</p>
+                    <p class="text-sm muted">Belum ada data lembaga.</p>
                 @endforelse
             </div>
         </div>
@@ -262,16 +263,72 @@
     </div>
 
     {{-- Tabel percakapan terbaru --}}
-    <div class="card overflow-hidden">
+    <div class="card">
         <div class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <h2 class="text-base font-semibold title">Percakapan terbaru</h2>
             <div class="flex items-center gap-2">
-                <span class="pill">
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                        <rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>
-                    </svg>
-                    {{ $months[(int) now()->format('n') - 1] }} {{ now()->format('Y') }}
-                </span>
+                <div class="relative" x-data="{
+                        open: false,
+                        year: {{ $periodYear }},
+                        selected: @js($period),
+                        months: @js($months),
+                        maxYear: {{ (int) now()->format('Y') }},
+                        maxMonth: {{ (int) now()->format('n') }},
+                        value(m) { return this.year + '-' + String(m).padStart(2, '0'); },
+                        pick(m) {
+                            this.selected = this.value(m);
+                            this.open = false;
+                            $wire.set('period', this.selected);
+                        },
+                        current() {
+                            this.year = this.maxYear;
+                            this.pick(this.maxMonth);
+                        },
+                    }"
+                     @click.outside="open = false"
+                     @keydown.escape.window="open = false">
+                    <button type="button" class="pill month-pill" @click="open = !open" :aria-expanded="open" aria-haspopup="dialog" title="Pilih bulan dan tahun">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>
+                        </svg>
+                        <span>{{ $periodLabel }}</span>
+                        <svg class="h-3 w-3 transition-transform duration-150" :class="open && 'rotate-180'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+
+                    <div x-cloak x-show="open"
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 -translate-y-1"
+                         x-transition:enter-end="opacity-100 translate-y-0"
+                         x-transition:leave="transition ease-in duration-100"
+                         x-transition:leave-start="opacity-100 translate-y-0"
+                         x-transition:leave-end="opacity-0 -translate-y-1"
+                         class="mp-popover" role="dialog" aria-label="Pilih bulan dan tahun">
+                        <div class="mp-head">
+                            <button type="button" class="mp-nav" @click="year = Math.max(2000, year - 1)" :disabled="year <= 2000" aria-label="Tahun sebelumnya">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+                            <span class="mp-year" x-text="year"></span>
+                            <button type="button" class="mp-nav" @click="year = Math.min(maxYear, year + 1)" :disabled="year >= maxYear" aria-label="Tahun berikutnya">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                        </div>
+                        <div class="mp-grid">
+                            <template x-for="(m, i) in months" :key="i">
+                                <button type="button" class="mp-month"
+                                        :class="{ 'is-active': selected === value(i + 1) }"
+                                        :disabled="year === maxYear && (i + 1) > maxMonth"
+                                        @click="pick(i + 1)"
+                                        x-text="m"></button>
+                            </template>
+                        </div>
+                        <div class="mp-foot">
+                            <button type="button" @click="current()">Bulan ini</button>
+                            <button type="button" class="is-muted" @click="open = false">Tutup</button>
+                        </div>
+                    </div>
+                </div>
                 <a href="{{ route('conversations') }}" class="btn-primary">Lihat semua</a>
             </div>
         </div>
@@ -313,7 +370,7 @@
                             <td class="px-5 py-3.5 text-sm soft">{{ $fmt($conversation['messages']) }}</td>
                             <td class="px-5 py-3.5">
                                 <div class="flex items-center justify-end gap-3 dim">
-                                    <a href="{{ route('conversations') }}" class="transition hover:text-[var(--accent)]" aria-label="Buka percakapan">
+                                    <a href="{{ route('conversations', ['c' => $conversation['id']]) }}" class="transition hover:text-[var(--accent)]" aria-label="Buka percakapan">
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-8 8H8l-4 2 1.2-4.2A8 8 0 1 1 20 12Z"/></svg>
                                     </a>
                                     <a href="{{ route('unanswered') }}" class="transition hover:text-[var(--accent)]" aria-label="Lihat tidak terjawab">
@@ -324,7 +381,7 @@
                         </tr>
                     @empty
                         <tr class="table-row">
-                            <td colspan="5" class="px-5 py-10 text-center text-sm muted">Belum ada percakapan tersimpan.</td>
+                            <td colspan="5" class="px-5 py-10 text-center text-sm muted">Belum ada percakapan di {{ $periodLabel }}.</td>
                         </tr>
                     @endforelse
                 </tbody>

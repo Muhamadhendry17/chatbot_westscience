@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Conversation;
 use App\Models\KnowledgeBase;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -67,7 +68,10 @@ class HumanConversationTest extends TestCase
 
     private function entry(array $attributes): void
     {
-        KnowledgeBase::create($attributes + ['is_active' => true]);
+        KnowledgeBase::create($attributes + [
+            'is_active' => true,
+            'knowledge_scope' => 'east_sanskara',
+        ]);
     }
 
     private function seedKnowledgeBase(): void
@@ -226,6 +230,23 @@ class HumanConversationTest extends TestCase
         $this->assertStringContainsString('Selamat datang di Eastasouth Institute', $this->lastReply());
     }
 
+    public function test_thanks_with_an_extra_letter_gets_a_closing_reply(): void
+    {
+        $this->send('makasihh kak');
+
+        $reply = $this->lastReply();
+
+        $this->assertStringContainsString('Sama-sama', $reply);
+        $this->assertStringNotContainsString('Boleh sebut nama jurnalnya', $reply);
+
+        $this->send('makasih kka');
+
+        $reply = $this->lastReply();
+
+        $this->assertStringContainsString('Sama-sama', $reply);
+        $this->assertStringNotContainsString('Boleh sebut nama jurnalnya', $reply);
+    }
+
     public function test_bingung_moves_to_journal_selection_flow(): void
     {
         $this->send('bingung');
@@ -246,8 +267,8 @@ class HumanConversationTest extends TestCase
             ->values();
 
         $this->assertCount(2, $replies);
-        $this->assertSame('Biar nggak salah pilih, ceritakan sedikit tentang artikel Kakak.', $replies[0]);
-        $this->assertSame('Bidang dan judulnya tentang apa? Saya bantu carikan jurnal yang sesuai.', $replies[1]);
+        $this->assertSame('Biar nggak salah pilih, ceritakan sedikit tentang artikelnya, kak.', $replies[0]);
+        $this->assertSame('Bidang dan judulnya tentang apa? Aku bantu carikan jurnal yang cocok.', $replies[1]);
         $this->assertDatabaseCount('messages', 3);
     }
 
@@ -265,7 +286,7 @@ class HumanConversationTest extends TestCase
     {
         $this->send('jurnal itu apa');
 
-        $reply = $this->lastReply();
+        $reply = $this->replies()->implode(' ');
 
         $this->assertStringContainsString('terbitan berkala', $reply);
         $this->assertStringContainsString('artikel hasil penelitian', $reply);
@@ -278,7 +299,7 @@ class HumanConversationTest extends TestCase
 
         $reply = $this->replies()->implode("\n");
 
-        $this->assertStringContainsString('Ini daftar APC tiap jurnal Eastasouth', $reply);
+        $this->assertStringContainsString('Ini daftar APC tiap jurnal, Kak.', $reply);
         $this->assertStringContainsString('SMB — Sanskara Manajemen dan Bisnis: Rp 750.000', $reply);
         $this->assertStringNotContainsString('Tidak. Tiap jurnal punya APC sendiri', $reply);
     }
@@ -374,17 +395,20 @@ class HumanConversationTest extends TestCase
         ]);
     }
 
-    public function test_management_recommendation_only_returns_smb_and_esmb_and_asks_language(): void
+    public function test_management_field_asks_for_a_title_before_recommending(): void
     {
         $this->send('saran jurnal manajemen');
 
-        $reply = $this->lastReply();
+        $this->assertStringContainsString('Ada judul atau topik khusus?', $this->lastReply());
+        $this->assertStringNotContainsString('SMB', $this->lastReply());
+        $this->assertStringNotContainsString('ESMB', $this->lastReply());
 
-        $this->assertStringContainsString('SMB', $reply);
-        $this->assertStringContainsString('ESMB', $reply);
+        $this->send('Pengaruh strategi pemasaran digital terhadap kinerja usaha mikro di Indonesia');
+
+        $reply = $this->lastReply();
+        $this->assertMatchesRegularExpression('/\b(?:SMB|ESMB)\b/u', $reply);
         $this->assertStringNotContainsString('ESAF', $reply);
         $this->assertStringNotContainsString('ESSSH', $reply);
-        $this->assertStringContainsString('Bahasa naskahnya', $reply);
     }
 
     public function test_bare_journal_follow_up_answers_the_named_journal_profile(): void
@@ -406,7 +430,7 @@ class HumanConversationTest extends TestCase
         $this->send('berapa biaya publikasi smv?');
 
         $reply = $this->lastReply();
-        $this->assertSame('Maksud Kakak, jurnal SMB?', $reply);
+        $this->assertSame('Maksudnya jurnal SMB, kak?', $reply);
         $this->assertStringNotContainsString('Rp 750.000', $reply);
         $this->assertDatabaseHas('conversations', [
             'phone' => '6281234567890',
@@ -445,7 +469,7 @@ class HumanConversationTest extends TestCase
         $this->send('iyaa itu kak');
 
         $reply = $this->lastReply();
-        $this->assertStringContainsString('Iya, Kak, betul.', $reply);
+        $this->assertStringContainsString('Iyaa kak, betul.', $reply);
         $this->assertStringContainsString('jurnal SMB', $reply);
     }
 
@@ -453,16 +477,13 @@ class HumanConversationTest extends TestCase
     {
         $this->send('perbedaan jurnal smb sama esmb apa');
 
-        $reply = $this->lastReply();
+        $reply = $this->replies()->implode("\n");
 
-        $this->assertStringContainsString('perbandingan', $reply);
+        $this->assertStringContainsString('perbandingan umum', mb_strtolower($reply));
         $this->assertStringContainsString('SMB', $reply);
         $this->assertStringContainsString('ESMB', $reply);
-        $this->assertStringContainsString('Bahasa:', $reply);
-        $this->assertStringContainsString('APC:', $reply);
-        $this->assertStringContainsString('SINTA:', $reply);
-        $this->assertStringContainsString('Jadwal:', $reply);
-        $this->assertStringContainsString('Review:', $reply);
+        $this->assertStringContainsString('Sudah ada judulnya', $reply);
+        $this->assertStringNotContainsString('APC:', $reply);
         $this->assertStringNotContainsString('Boleh sebutkan nama jurnalnya', $reply);
     }
 
@@ -477,7 +498,7 @@ class HumanConversationTest extends TestCase
         $reply = $this->lastReply();
 
         $this->assertStringContainsString('SMB', $reply);
-        $this->assertStringContainsString('memastikan', $reply);
+        $this->assertStringContainsString('cek lagi', $reply);
     }
 
     public function test_off_topic_question_is_declined_and_logged(): void
@@ -486,7 +507,7 @@ class HumanConversationTest extends TestCase
 
         $reply = $this->lastReply();
 
-        $this->assertMatchesRegularExpression('/di luar topik|belum bisa bantu|bukan ranah saya/u', $reply);
+        $this->assertMatchesRegularExpression('/di luar topik|belum bisa bantu|bukan bidangku/u', $reply);
         $this->assertDatabaseHas('fallback_questions', ['message' => 'harga seblak']);
         $this->assertDatabaseHas('messages', ['body' => 'harga seblak', 'is_answered' => false]);
     }
@@ -500,7 +521,10 @@ class HumanConversationTest extends TestCase
 
         $reply = $this->lastReply();
 
-        $this->assertStringContainsString('Iya, Kak', $reply);
+        $this->assertStringContainsString('Iyaa kak', $reply);
+        $this->assertStringContainsString('WestScience Press', $reply);
+        $this->assertStringContainsString('Eastasouth Institute', $reply);
+        $this->assertStringContainsString('Sanskara Journals', $reply);
         $this->assertStringNotContainsString('Selamat datang di Eastasouth Institute', $reply);
     }
 
@@ -515,14 +539,16 @@ class HumanConversationTest extends TestCase
         $this->send('menu');
         $secondMenu = $this->lastReply();
         $this->assertStringNotContainsString('Tidak pakai menu', $secondMenu);
-        $this->assertStringContainsString('sudah saya kirim', $secondMenu);
+        $this->assertStringContainsString('sudah aku kirim', $secondMenu);
 
+        $beforeFallback = $this->replies()->count();
         $this->send('qwerty');
-        $firstFallback = $this->lastReply();
+        $firstFallback = $this->replies()->slice($beforeFallback)->implode("\n");
         $this->assertStringContainsString('MENU 1', $firstFallback);
 
+        $beforeFallback = $this->replies()->count();
         $this->send('zxcvbn');
-        $secondFallback = $this->lastReply();
+        $secondFallback = $this->replies()->slice($beforeFallback)->implode("\n");
         $this->assertNotSame($firstFallback, $secondFallback);
         $this->assertStringNotContainsString('MENU 1', $secondFallback);
     }
@@ -538,16 +564,192 @@ class HumanConversationTest extends TestCase
         $this->assertStringNotContainsString('Gunakan halaman', $reply);
     }
 
-    public function test_full_article_title_gets_a_recommendation_reason_and_language_question(): void
+    public function test_accounting_student_without_a_title_is_asked_for_it_before_recommendations(): void
+    {
+        $this->entry([
+            'title' => 'Fokus SAK',
+            'question' => 'Apa fokus dan scope jurnal SAK?',
+            'keywords' => 'SAK, fokus, scope, akuntansi, keuangan',
+            'answer' => 'Fokus SAK adalah akuntansi dan keuangan: akuntansi keuangan, manajerial, audit, perpajakan, dan tata kelola.',
+            'journal_code' => 'SAK',
+            'journal_name' => 'Sanskara Akuntansi dan Keuangan',
+            'portal' => 'Sanskara Journals',
+            'category' => 'fokus_scope',
+            'months' => 'Januari, Mei, September',
+        ]);
+
+        $this->send('kak saya anak akuntansi mau publish, jurnalnya apa ya');
+
+        $this->assertStringContainsString('Ada judul atau topik khusus?', $this->lastReply());
+        $this->assertStringNotContainsString('SAK', $this->lastReply());
+        $this->assertStringNotContainsString('ESAF', $this->lastReply());
+    }
+
+    public function test_sinta_rank_search_asks_for_field_then_filters_matching_journals(): void
+    {
+        $this->send('Assalamualaikum kak, mau nanyak terbit SINTA 4');
+
+        $this->assertStringContainsString('Bidang artikelnya apa?', $this->lastReply());
+        $this->assertStringNotContainsString('Jurnal yang mana', $this->lastReply());
+
+        $replyCount = $this->replies()->count();
+        $this->send('akuntansi kak');
+
+        $reply = $this->replies()->slice($replyCount)->implode("\n");
+        $this->assertStringContainsString('SINTA 4', $reply);
+        $this->assertStringContainsString('ESAF', $reply);
+        $this->assertStringNotContainsString('ESMB', $reply);
+        $this->assertStringNotContainsString('SMB', $reply);
+    }
+
+    public function test_sinta_journal_list_lists_journals_without_asking_for_field(): void
+    {
+        $replyCount = $this->replies()->count();
+        $this->send('jurnal sinta 4');
+
+        $reply = $this->replies()->slice($replyCount)->implode("\n");
+
+        $this->assertStringContainsString('Jurnal SINTA 4', $reply);
+        $this->assertStringContainsString('ESAF', $reply);
+        $this->assertStringContainsString('SMB', $reply);
+        $this->assertStringNotContainsString('ESMB', $reply);
+        $this->assertStringNotContainsString('Bidang artikelnya apa?', $reply);
+    }
+
+    public function test_sinta_journal_list_with_field_filters_without_asking_for_field(): void
+    {
+        $replyCount = $this->replies()->count();
+        $this->send('jurnal sinta 4 akuntansi');
+
+        $reply = $this->replies()->slice($replyCount)->implode("\n");
+
+        $this->assertStringContainsString('SINTA 4', $reply);
+        $this->assertStringContainsString('ESAF', $reply);
+        $this->assertStringNotContainsString('ESMB', $reply);
+        $this->assertStringNotContainsString('Bidang artikelnya apa?', $reply);
+    }
+
+    public function test_sinta_list_request_after_clarification_lists_journals(): void
+    {
+        $this->send('terbit SINTA 4');
+
+        $this->assertStringContainsString('Bidang artikelnya apa?', $this->lastReply());
+
+        $replyCount = $this->replies()->count();
+        $this->send('sebutkan aja');
+
+        $reply = $this->replies()->slice($replyCount)->implode("\n");
+
+        $this->assertStringContainsString('Jurnal SINTA 4', $reply);
+        $this->assertStringContainsString('ESAF', $reply);
+        $this->assertStringNotContainsString('Bidang artikelnya apa?', $reply);
+    }
+
+    public function test_full_article_title_gets_a_recommendation_and_honest_language_fallback(): void
     {
         $this->send('implementasi K-means clistering untuk pengelompokan data pelanggan berbasis web');
 
-        $reply = $this->lastReply();
+        $replies = $this->replies();
+        $recommendation = (string) $replies->first();
+
+        $this->assertCount(2, $replies);
+        $this->assertStringContainsString('ESISCS', $recommendation);
+        $this->assertStringContainsString('paling pas', $recommendation);
+        $this->assertStringContainsString('Bahasa naskah ESISCS belum tercatat', $replies->implode(' '));
+        $this->assertStringContainsString('konfirmasi dulu ke tim', $replies->implode(' '));
+        $this->assertStringNotContainsString('Bahasa naskahnya Indonesia atau Inggris?', $replies->implode(' '));
+        $this->assertStringNotContainsString('Bidang basis data masuk ke fokus', $replies->implode(' '));
+    }
+
+    public function test_digital_technology_title_is_routed_to_information_systems_not_community_journal(): void
+    {
+        $this->entry([
+            'source_id' => 'KB-2413',
+            'title' => 'Rancang Bangun Sistem Informasi Penjualan Berbasis Web',
+            'question' => 'Naskah saya berjudul "Rancang Bangun Sistem Informasi Penjualan Berbasis Web". Cocoknya ke jurnal mana?',
+            'keywords' => 'routing_topik, ALL, Eastasouth Institute, routing topik, sisfo, sistem informasi, sistem pendukung keputusan, basis data, ERP, knowledge management, business intelligence',
+            'answer' => 'Topik sistem informasi, sistem pendukung keputusan, dan basis data paling dekat dengan bidang sistem informasi dan ilmu komputer. Arahannya ESISCS (The Eastasouth Journal of Information System and Computer Science), yang bahasa naskahnya Inggris. Untuk naskah berbahasa Indonesia, di daftar saya belum ada jurnal sistem informasi berbahasa Indonesia, jadi saya konfirmasi ke pengelola dulu.',
+            'journal_code' => 'ALL',
+            'journal_name' => 'Eastasouth Institute',
+            'category' => 'routing_topik',
+        ]);
+
+        $this->send('Pemanfaatan Artificial Intelligence dalam Meningkatkan Produktivitas dan Efisiensi di Era Digital');
+
+        $reply = $this->replies()->implode(' ');
 
         $this->assertStringContainsString('ESISCS', $reply);
-        $this->assertStringContainsString('paling pas', $reply);
-        $this->assertStringContainsString('Bahasa naskahnya', $reply);
-        $this->assertStringNotContainsString('Bidang basis data masuk ke fokus', $reply);
+        $this->assertStringContainsString('sistem informasi', $reply);
+        $this->assertStringNotContainsString('EJECS', $reply);
+    }
+
+    public function test_accounting_title_stays_consistent_with_the_sak_recommendation(): void
+    {
+        $this->entry([
+            'title' => 'Fokus SAK',
+            'question' => 'Apa fokus dan scope jurnal SAK?',
+            'keywords' => 'SAK, fokus, scope, akuntansi, keuangan',
+            'answer' => 'Fokus SAK adalah akuntansi dan keuangan: akuntansi keuangan, manajerial, audit, perpajakan, dan tata kelola.',
+            'journal_code' => 'SAK',
+            'journal_name' => 'Sanskara Akuntansi dan Keuangan',
+            'portal' => 'Sanskara Journals',
+            'category' => 'fokus_scope',
+            'months' => 'Januari, Mei, September',
+        ]);
+
+        $this->entry([
+            'title' => 'Fokus SEK',
+            'question' => 'Apa fokus dan scope jurnal SEK?',
+            'keywords' => 'SEK, fokus, scope, ekonomi, kewirausahaan',
+            'answer' => 'Fokus SEK adalah ekonomi dan kewirausahaan: UMKM, pengembangan usaha, strategi bisnis, dan inovasi.',
+            'journal_code' => 'SEK',
+            'journal_name' => 'Sanskara Ekonomi dan Kewirausahaan',
+            'portal' => 'Sanskara Journals',
+            'category' => 'fokus_scope',
+            'months' => 'Maret, Juli, November',
+        ]);
+
+        $this->send('saya ingin publish jurnal akuntansi');
+        $this->assertStringContainsString('Ada judul atau topik khusus?', $this->lastReply());
+        $this->assertStringNotContainsString('SAK', $this->lastReply());
+
+        $this->send('Pengaruh Kualitas Laporan Keuangan terhadap Nilai Perusahaan pada Perusahaan Manufaktur yang Terdaftar di BEI');
+
+        $reply = $this->replies()->slice(-2)->implode(' ');
+
+        $this->assertStringContainsString('ESAF', $reply);
+        $this->assertStringNotContainsString('SEK', $reply);
+
+        $this->send('Tadi katanya SAK, kok sekarang SEK? Yang benar yang mana?');
+
+        $reply = $this->replies()->implode("\n");
+
+        $this->assertStringContainsString('SAK', $reply);
+        $this->assertStringContainsString('SEK', $reply);
+        $this->assertMatchesRegularExpression('/perbandingan|fokus|bidang|scope/u', $reply);
+    }
+
+    public function test_school_leadership_question_gets_a_relevant_education_reason(): void
+    {
+        $this->entry([
+            'source_id' => 'KB-2343',
+            'title' => 'Implementasi Kurikulum Merdeka',
+            'question' => 'Naskah saya berjudul "Implementasi Kurikulum Merdeka di Sekolah Dasar". Cocoknya ke jurnal mana?',
+            'keywords' => 'kurikulum, kebijakan pendidikan, evaluasi pembelajaran, kepala sekolah, disiplin guru',
+            'answer' => 'Topik kurikulum, kebijakan pendidikan, dan evaluasi pembelajaran paling dekat dengan bidang pendidikan dan pembelajaran. Kalau naskah berbahasa Indonesia, arahannya SPP (Sanskara Pendidikan dan Pengajaran). Kalau berbahasa Inggris, arahannya ESLE (The Eastasouth Journal of Learning and Educations). Boleh tahu bahasa naskah kakak, Indonesia atau Inggris?',
+            'journal_code' => 'ALL',
+            'journal_name' => 'Eastasouth Institute',
+            'category' => 'routing_topik',
+        ]);
+
+        $this->send('peran kepala sekolah dalam meningkatkan disiplin guru');
+
+        $reply = $this->replies()->implode(' ');
+
+        $this->assertStringContainsString('SPP', $reply);
+        $this->assertStringContainsString('ESLE', $reply);
+        $this->assertStringContainsString('kepemimpinan sekolah', $reply);
+        $this->assertStringContainsString('disiplin guru', $reply);
     }
 
     public function test_non_text_message_gets_a_friendly_text_only_reply(): void
@@ -563,7 +765,7 @@ class HumanConversationTest extends TestCase
             ],
         ])->assertOk();
 
-        $reply = $this->lastReply();
+        $reply = $this->replies()->implode(' ');
 
         $this->assertStringContainsString('belum bisa membaca stiker', $reply);
         $this->assertStringContainsString('ketik pertanyaannya', $reply);
@@ -633,9 +835,14 @@ class HumanConversationTest extends TestCase
             ->update(['answer' => 'Bahasa naskah yang disebutkan untuk ESAF: Bahasa Indonesia. Ikuti instruksi template jurnalnya.']);
 
         $this->send('saran jurnal akuntansi');
+        $this->assertStringContainsString('Ada judul atau topik khusus?', $this->lastReply());
 
-        $this->assertStringContainsString('ESAF', $this->lastReply());
-        $this->assertStringContainsString('Bahasa naskahnya', $this->lastReply());
+        $this->send('Analisis kualitas laporan keuangan pada perusahaan manufaktur di Indonesia');
+
+        $recommendationReplies = $this->replies();
+
+        $this->assertStringContainsString('ESAF', $recommendationReplies->implode(' '));
+        $this->assertStringContainsString('Naskah bisa berbahasa Indonesia.', $recommendationReplies->last());
 
         $this->send('indo kak');
 
@@ -644,6 +851,14 @@ class HumanConversationTest extends TestCase
         $this->assertStringContainsString('Bahasa naskah ESAF', $reply);
         $this->assertStringContainsString('Indonesia', $reply);
         $this->assertStringNotContainsString('belum punya jawaban', $reply);
+
+        $this->send('kalo sintanya berapa kak?');
+
+        $reply = $this->lastReply();
+
+        $this->assertStringContainsString('ESAF', $reply);
+        $this->assertStringContainsString('SINTA 4', $reply);
+        $this->assertStringNotContainsString('Ada judul atau topik khusus?', $reply);
     }
 
     public function test_cheapest_apc_question_lists_journals_from_lowest_price(): void
@@ -673,15 +888,43 @@ class HumanConversationTest extends TestCase
     public function test_daftar_jurnalnya_apa_aja_lists_journals_grouped_by_portal(): void
     {
         $this->send('daftar jurnalnya apa aja');
+        $this->assertStringContainsString('Pilih penerbit dulu', $this->lastReply());
 
-        $reply = $this->lastReply();
+        $this->send('semua');
+
+        $reply = $this->replies()->implode("\n");
 
         $this->assertStringContainsString('Ini daftarnya', $reply);
-        $this->assertStringContainsString('Total ada 5 jurnal Eastasouth di tiga portal OJS', $reply);
+        $this->assertStringContainsString('Jurnal yang bisa kakak pilih ada 5, kak.', $reply);
         $this->assertStringContainsString('Eastasouth Scientific Journals (4 jurnal)', $reply);
         $this->assertStringContainsString('Sanskara Journals (1 jurnal)', $reply);
         $this->assertStringContainsString('ESMB', $reply);
         $this->assertStringContainsString('SMB', $reply);
+    }
+
+    public function test_generic_journal_list_asks_for_publisher_then_filters_by_brand(): void
+    {
+        $this->send('kak ada jurnal apa aja');
+
+        $this->assertStringContainsString('WestScience Press', $this->lastReply());
+        $this->assertStringContainsString('Eastasouth Institute', $this->lastReply());
+        $this->assertStringContainsString('Sanskara Journals', $this->lastReply());
+
+        $replyCount = $this->replies()->count();
+        $this->send('Sanskara Journals');
+
+        $sanskaraReply = $this->replies()->skip($replyCount)->implode("\n");
+        $this->assertStringContainsString('Sanskara Journals (1 jurnal)', $sanskaraReply);
+        $this->assertStringContainsString('SMB', $sanskaraReply);
+        $this->assertStringNotContainsString('ESMB', $sanskaraReply);
+
+        $replyCount = $this->replies()->count();
+        $this->send('daftar jurnal Eastasouth Institute');
+
+        $eastasouthReply = $this->replies()->skip($replyCount)->implode("\n");
+        $this->assertStringContainsString('Eastasouth Scientific Journals (4 jurnal)', $eastasouthReply);
+        $this->assertStringContainsString('ESMB', $eastasouthReply);
+        $this->assertStringNotContainsString('Sanskara Manajemen dan Bisnis', $eastasouthReply);
     }
 
     public function test_coba_sebutkan_after_a_count_answer_expands_the_journal_list(): void
@@ -690,14 +933,16 @@ class HumanConversationTest extends TestCase
 
         $this->send('berapa jumlah jurnal semuanya?');
 
-        $this->assertStringContainsString('Ada 17 jurnal di tiga portal', $this->lastReply());
+        $this->assertStringContainsString('Ada 17 jurnal di tiga portal', $this->replies()->implode(' '));
 
         $this->send('coba sebutkan');
+        $this->assertStringContainsString('Pilih penerbit dulu', $this->lastReply());
+        $this->send('semua');
 
-        $reply = $this->lastReply();
+        $reply = $this->replies()->slice(-4)->implode("\n");
 
         $this->assertStringContainsString('Ini daftarnya', $reply);
-        $this->assertStringContainsString('Total ada 5 jurnal Eastasouth di tiga portal OJS', $reply);
+        $this->assertStringContainsString('Jurnal yang bisa kakak pilih ada 5, kak.', $reply);
         $this->assertStringContainsString('Eastasouth Scientific Journals (4 jurnal)', $reply);
         $this->assertStringContainsString('Sanskara Journals (1 jurnal)', $reply);
         $this->assertStringContainsString('ESAF', $reply);
@@ -710,8 +955,10 @@ class HumanConversationTest extends TestCase
 
         $this->send('berapa jumlah jurnal semuanya?');
         $this->send('yang 17 jurnal itu ada listnya?');
+        $this->assertStringContainsString('Pilih penerbit dulu', $this->lastReply());
+        $this->send('semua');
 
-        $reply = $this->lastReply();
+        $reply = $this->replies()->slice(-4)->implode("\n");
 
         $this->assertStringContainsString('Ini daftarnya', $reply);
         $this->assertStringContainsString('ESMB', $reply);
@@ -759,5 +1006,42 @@ class HumanConversationTest extends TestCase
                 'category' => 'eissn',
             ]);
         }
+    }
+
+    public function test_claiming_payment_transfer_is_acknowledged_and_handed_off(): void
+    {
+        $this->send('saya sudah transfer APC SMB');
+
+        $reply = $this->replies()->implode(' ');
+
+        $this->assertStringContainsString('catat', $reply);
+        $this->assertStringContainsString('tim', $reply);
+
+        $conversation = Conversation::orderByDesc('id')->firstOrFail();
+
+        $this->assertNotNull($conversation->handoff_at);
+    }
+
+    public function test_asking_how_to_submit_includes_steps_and_link(): void
+    {
+        $this->entry([
+            'title' => 'Submission SMB',
+            'question' => 'Bagaimana cara submit naskah ke SMB?',
+            'keywords' => 'SMB, cara submit, link submission',
+            'answer' => 'Kirim naskah lewat OJS SMB.',
+            'link' => 'https://example.test/smb/about/submissions',
+            'journal_code' => 'SMB',
+            'journal_name' => 'Sanskara Manajemen dan Bisnis',
+            'portal' => 'Sanskara Journals',
+            'category' => 'submission',
+            'months' => 'Maret, Juli, November',
+        ]);
+
+        $this->send('cara submit SMB minta link');
+
+        $reply = $this->replies()->implode(' ');
+
+        $this->assertStringContainsString('https://example.test/smb/about/submissions', $reply);
+        $this->assertStringContainsString('New Submission', $reply);
     }
 }

@@ -24,12 +24,13 @@ class Setting extends Model
 
     public const DEFAULTS = [
         'bot_enabled' => '1',
-        'default_message' => 'Maaf Kak, saya belum menangkap maksud pertanyaannya. Boleh dijelaskan sedikit lagi? Kalau soal jurnal Eastasouth, sebutkan saja nama jurnalnya atau hal yang mau ditanyakan ya (submit, biaya publikasi, jadwal terbit, akreditasi, dan lain-lain).',
+        'default_message' => 'Maaf kak, aku belum nangkep maksudnya. Boleh sebut nama atau kode jurnalnya? Aku bantu untuk jurnal Eastasouth Institute, Sanskara Journals, dan WestScience Press, misalnya soal biaya publikasi, jadwal terbit, atau cara submit.',
         'gateway' => 'waha',
         'waha_url' => 'http://localhost:3000',
         'waha_session' => 'default',
         'match_threshold' => '0.6',
         'takeover_minutes' => '60',
+        'usd_to_idr_rate' => '18000',
         'ai_enabled' => '0',
         'ai_base_url' => 'https://api.openai.com/v1',
         'ai_model' => 'gpt-4o-mini',

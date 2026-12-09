@@ -19,6 +19,8 @@ class Settings extends Component
 
     public int $takeoverMinutes = 60;
 
+    public int $usdToIdrRate = 18000;
+
     public int $threshold = 60;
 
     public string $gateway = 'waha';
@@ -46,6 +48,7 @@ class Settings extends Component
         $this->botEnabled = Setting::bool('bot_enabled');
         $this->defaultMessage = (string) Setting::get('default_message');
         $this->takeoverMinutes = (int) Setting::get('takeover_minutes');
+        $this->usdToIdrRate = (int) Setting::get('usd_to_idr_rate', 18000);
         $this->threshold = (int) round(((float) Setting::get('match_threshold')) * 100);
         $this->gateway = (string) Setting::get('gateway');
         $this->wahaUrl = (string) Setting::get('waha_url');
@@ -60,6 +63,7 @@ class Settings extends Component
         $this->validate([
             'defaultMessage' => ['required', 'string', 'max:1000'],
             'takeoverMinutes' => ['required', 'integer', 'min:0', 'max:10080'],
+            'usdToIdrRate' => ['required', 'integer', 'min:1', 'max:100000'],
             'threshold' => ['required', 'integer', 'min:40', 'max:100'],
             'gateway' => ['required', 'in:waha,fonnte'],
             'wahaUrl' => ['required_if:gateway,waha', 'nullable', 'url', 'max:255'],
@@ -67,13 +71,14 @@ class Settings extends Component
             'aiBaseUrl' => ['nullable', 'url', 'max:255'],
             'aiModel' => ['nullable', 'string', 'max:100'],
         ], [], [
-            'defaultMessage' => 'pesan default', 'takeoverMinutes' => 'lama jeda', 'threshold' => 'ambang kecocokan',
+            'defaultMessage' => 'pesan default', 'takeoverMinutes' => 'lama jeda', 'usdToIdrRate' => 'kurs USD ke IDR', 'threshold' => 'ambang kecocokan',
             'wahaUrl' => 'URL WAHA', 'wahaSession' => 'nama sesi', 'aiBaseUrl' => 'URL AI', 'aiModel' => 'model AI',
         ]);
 
         Setting::set('bot_enabled', $this->botEnabled ? '1' : '0');
         Setting::set('default_message', $this->defaultMessage);
         Setting::set('takeover_minutes', $this->takeoverMinutes);
+        Setting::set('usd_to_idr_rate', $this->usdToIdrRate);
         Setting::set('match_threshold', $this->threshold / 100);
         Setting::set('gateway', $this->gateway);
         Setting::set('waha_url', $this->wahaUrl);
